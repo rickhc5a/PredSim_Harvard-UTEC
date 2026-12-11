@@ -1,0 +1,181 @@
+ 
+Subject name: Falisse_et_al_2022_exo_hinge
+OpenSim model: C:\PredSim\Subjects\Falisse_et_al_2022_exo_hinge\Falisse_et_al_2022_exo_hinge.osim
+ 
+ 
+Start PreProcessing...
+ 
+{Error using <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('vertcat')" style="font-weight:bold">vertcat</a>
+Number of fields in structure arrays being concatenated do not match. Concatenation of structure arrays
+requires that these arrays have the same set of fields.
+
+Error in <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('finaliseOrthosisDefinitions', 'C:\PredSim\PreProcessing\finaliseOrthosisDefinitions.m', 61)" style="font-weight:bold">finaliseOrthosisDefinitions</a> (<a href="matlab: opentoline('C:\PredSim\PreProcessing\finaliseOrthosisDefinitions.m',61,0)">line 61</a>)
+    S.OpenSimADOptions.export3DPositions = [S.OpenSimADOptions.export3DPositions(:);...
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('PreProcessing', 'C:\PredSim\PreProcessing\PreProcessing.m', 50)" style="font-weight:bold">PreProcessing</a> (<a href="matlab: opentoline('C:\PredSim\PreProcessing\PreProcessing.m',50,0)">line 50</a>)
+[S] = finaliseOrthosisDefinitions(S,osim_path);
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_pred_sim', 'C:\PredSim\run_pred_sim.m', 131)" style="font-weight:bold">run_pred_sim</a> (<a href="matlab: opentoline('C:\PredSim\run_pred_sim.m',131,0)">line 131</a>)
+[S,model_info] = PreProcessing(S,osim_path);
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('runPredSim', 'C:\PredSim\runPredSim.m', 64)" style="font-weight:bold">runPredSim</a> (<a href="matlab: opentoline('C:\PredSim\runPredSim.m',64,0)">line 64</a>)
+    [savename] = run_pred_sim(S,osim_path);
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_exo_cuff_test', 'C:\PredSim\exo_project\Plug&Play\run_exo_cuff_test.m', 174)" style="font-weight:bold">run_exo_cuff_test</a> (<a href="matlab: opentoline('C:\PredSim\exo_project\Plug&Play\run_exo_cuff_test.m',174,0)">line 174</a>)
+[savename] = runPredSim(S, osim_path);
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+} 
+run_exo_cuff_test
+Exo points in exo body frame (coincide with human points in default pose):
+    0.0450    0.2750    0.1170
+    0.0450    0.1250    0.1170
+
+Initialising settings from "C:\PredSim\Subjects\Falisse_et_al_2022_exo_hinge\settings_Falisse_et_al_2022_exo_hinge.m".
+Using C:\PredSim\Subjects\Falisse_et_al_2022_exo_hinge\IK_Guess_Full_GC_exo.mot as initial guess.
+ 
+Subject name: Falisse_et_al_2022_exo_hinge
+OpenSim model: C:\PredSim\Subjects\Falisse_et_al_2022_exo_hinge\Falisse_et_al_2022_exo_hinge.osim
+ 
+ 
+Start PreProcessing...
+ 
+   Creating new external function...
+   ... external function created (56.22 s)
+   start analysing musculoskeletal geometry...
+   analysing MSK geometry: 82.81 s
+   approximating MSK geometry: 12.69 s
+ 
+...PreProcessing done. Time elapsed 161.95 s
+ 
+ 
+Start creating CasADi functions...
+ 
+ 
+...CasADi functions created. Time elapsed 2.19 s
+ 
+ 
+Start formulating OCP...
+
+[TIMING] Construyendo f_coll...
+[TIMING] f_coll construido: 0.00 s
+[TIMING] Construyendo f_coll_map (N=50, mode=thread, threads=4)...
+[TIMING] f_coll_map construido: 0.01 s
+[TIMING] Evaluando f_coll_map...
+[TIMING] f_coll_map evaluado: 0.01 s
+ 
+...OCP formulation done. Time elapsed 2.25 s
+ 
+Starting NLP solver...
+ 
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+This is Ipopt version 3.14.19, running with linear solver MUMPS 5.8.2.
+
+Number of nonzeros in equality constraint Jacobian...:   688058
+Number of nonzeros in inequality constraint Jacobian.:    65250
+Number of nonzeros in Lagrangian Hessian.............:        0
+
+Total number of variables............................:    75056
+                     variables with only lower bounds:        0
+                variables with lower and upper bounds:    75056
+                     variables with only upper bounds:        0
+Total number of equality constraints.................:    70056
+Total number of inequality constraints...............:    28350
+        inequality constraints with only lower bounds:    13800
+   inequality constraints with lower and upper bounds:      750
+        inequality constraints with only upper bounds:    13800
+
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+   0  1.0110227e+04 1.09e+03 1.00e+02   0.0 0.00e+00    -  0.00e+00 0.00e+00   0
+   1  9.5070572e+03 1.04e+03 8.79e+03   1.1 2.49e+02    -  1.01e-02 3.69e-02f  1
+   2  8.0427123e+03 9.48e+02 9.75e+03   0.0 2.09e+01    -  2.31e-01 8.85e-02f  1
+   3  6.1129326e+03 7.98e+02 6.41e+03  -0.2 2.39e+01    -  3.28e-01 1.55e-01f  1
+   4  4.6812304e+03 6.29e+02 5.92e+03  -0.2 4.60e+01    -  2.48e-01 2.13e-01f  1
+   5  3.9651386e+03 4.37e+02 9.43e+03   0.1 4.46e+01    -  1.77e-01 3.71e-01f  1
+   6  5.4822329e+03 3.81e+02 1.88e+04   0.6 7.62e+01    -  1.61e-01 1.82e-01f  1
+   7  6.0581778e+03 3.55e+02 2.29e+04   0.8 5.98e+01    -  2.69e-01 6.90e-02f  1
+   8  6.4732240e+03 3.42e+02 2.68e+04   1.2 8.77e+01    -  1.00e+00 3.76e-02f  1
+   9  6.4349963e+03 2.88e+02 2.30e+04   0.8 2.38e+01    -  2.73e-01 1.56e-01f  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  10  6.4075879e+03 2.38e+02 1.89e+04   0.4 1.99e+01    -  3.15e-01 1.66e-01f  1
+  11  7.8592853e+03 1.67e+02 3.27e+04   1.2 5.97e+01    -  4.48e-01 2.79e-01f  1
+  12  9.2217308e+03 1.67e+02 5.22e+04   1.4 8.49e+01    -  1.00e+00 3.69e-01f  1
+  13  1.0816075e+04 1.66e+02 1.93e+05   1.6 2.01e+01    -  1.00e+00 8.17e-01h  1
+  14  1.0522809e+04 5.66e+01 2.09e+05   1.6 7.42e+00    -  1.00e+00 7.19e-01h  1
+  15  1.0510378e+04 9.86e+00 1.33e+05   1.4 2.67e+00    -  1.00e+00 1.00e+00h  1
+  16  1.0514306e+04 4.74e-01 5.56e+03   0.4 6.78e-01    -  1.00e+00 1.00e+00h  1
+  17  1.0442722e+04 5.02e-02 2.02e+02  -0.9 3.28e-01    -  1.00e+00 1.00e+00f  1
+  18  9.0528336e+03 5.23e+00 1.92e+02  -1.2 4.03e+00    -  1.00e+00 1.00e+00f  1
+  19  8.4146266e+03 3.60e+00 5.43e+01  -1.5 3.85e+00    -  1.00e+00 1.00e+00h  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  20  7.7554409e+03 7.62e+00 3.93e+01  -1.9 7.87e+00    -  1.00e+00 1.00e+00f  1
+  21  7.2392685e+03 1.07e+01 4.02e+01  -2.0 8.02e+00    -  9.97e-01 1.00e+00f  1
+  22  6.5649038e+03 4.00e+00 2.52e+01  -2.2 6.05e+00    -  1.00e+00 1.00e+00h  1
+  23  6.0142648e+03 5.83e+00 1.58e+01  -2.5 5.84e+00    -  1.00e+00 9.41e-01h  1
+  24  5.5939887e+03 7.67e+00 1.47e+01  -2.3 7.99e+00    -  1.00e+00 5.96e-01h  1
+  25  5.1595653e+03 3.32e+00 6.69e+00  -2.5 3.85e+00    -  1.00e+00 1.00e+00h  1
+  26  4.8974359e+03 3.03e+00 4.73e+00  -2.5 4.39e+00    -  9.63e-01 1.00e+00h  1
+  27  4.5928504e+03 8.10e+00 1.01e+01  -2.5 4.66e+00    -  9.97e-01 1.00e+00h  1
+  28  4.2602479e+03 1.34e+00 1.80e+01  -2.6 5.88e+00    -  8.62e-01 1.00e+00H  1
+  29  4.0054945e+03 1.37e+00 1.20e+01  -2.7 3.48e+00    -  1.00e+00 1.00e+00f  1
+iter    objective    inf_pr   inf_du lg(mu)  ||d||  lg(rg) alpha_du alpha_pr  ls
+  30  3.5972917e+03 5.38e+00 7.28e+00  -3.0 5.54e+00    -  1.00e+00 9.21e-01h  1
+
+Number of Iterations....: 30
+
+                                   (scaled)                 (unscaled)
+Objective...............:   1.1978722666756735e+01    3.5972916502911471e+03
+Dual infeasibility......:   7.2776660739156034e+00    2.1855324753412974e+03
+Constraint violation....:   5.2374139543324337e-02    5.3758245659702206e+00
+Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
+Complementarity.........:   1.1775593003726253e-03    3.5362904349634156e-01
+Overall NLP error.......:   7.2776660739156034e+00    2.1855324753412974e+03
+
+
+Number of objective function evaluations             = 32
+Number of objective gradient evaluations             = 31
+Number of equality constraint evaluations            = 32
+Number of inequality constraint evaluations          = 32
+Number of equality constraint Jacobian evaluations   = 31
+Number of inequality constraint Jacobian evaluations = 31
+Number of Lagrangian Hessian evaluations             = 0
+Total seconds in IPOPT                               = 229.054
+
+EXIT: Maximum Number of Iterations Exceeded.
+      solver  :   t_proc      (avg)   t_wall      (avg)    n_eval
+       nlp_f  | 866.00ms ( 27.06ms) 866.41ms ( 27.08ms)        32
+       nlp_g  | 990.00ms ( 30.94ms) 989.50ms ( 30.92ms)        32
+  nlp_grad_f  |   5.26 s ( 82.14ms)   5.26 s ( 82.15ms)        64
+   nlp_jac_g  |  33.78 s (  1.06 s)  33.78 s (  1.06 s)        32
+       total  | 229.13 s (229.13 s) 229.13 s (229.13 s)         1
+ 
+...Exit NLP solver. Time elapsed 254.86 s
+ 
+ 
+Retrieving solution...
+ 
+[EXO_CL] Trabajo del par resorte-amortiguador (media zancada): r=0.000 J, l=0.000 J, total=0.000 J
+[Warning: EXO_CL: perfil de asistencia ~ 0; w sera ~0.] 
+[> In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('OCP_formulation', 'C:\PredSim\OCP\OCP_formulation.m', 1500)" style="font-weight:bold">OCP_formulation</a> (<a href="matlab: opentoline('C:\PredSim\OCP\OCP_formulation.m',1500,0)">line 1500</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_pred_sim', 'C:\PredSim\run_pred_sim.m', 153)" style="font-weight:bold">run_pred_sim</a> (<a href="matlab: opentoline('C:\PredSim\run_pred_sim.m',153,0)">line 153</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('runPredSim', 'C:\PredSim\runPredSim.m', 64)" style="font-weight:bold">runPredSim</a> (<a href="matlab: opentoline('C:\PredSim\runPredSim.m',64,0)">line 64</a>)
+In <a href="matlab:matlab.lang.internal.introspective.errorDocCallback('run_exo_cuff_test', 'C:\PredSim\exo_project\Plug&Play\run_exo_cuff_test.m', 174)" style="font-weight:bold">run_exo_cuff_test</a> (<a href="matlab: opentoline('C:\PredSim\exo_project\Plug&Play\run_exo_cuff_test.m',174,0)">line 174</a>)] 
+Saving results as: C:\PredSim\exo_project\Results\CuffTest\Falisse_et_al_2022_exo_hinge_v1.mat
+ 
+ 
+Start PostProcessing...
+ 
+ 
+...PostProcessing done. Time elapsed 0.73 s
+ 
+ 
+Total time elapsed 424.61 s
+ 
+Diary saved as C:\PredSim\exo_project\Results\CuffTest\Falisse_et_al_2022_exo_hinge_v1_log.txt
+ 
+ 

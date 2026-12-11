@@ -1,0 +1,6 @@
+caso,P_met_W_kg,COT_J_kg_m,M_bio_pico_Nm,M_exo_pico_Nm,W_pos_exo_J,Fn_pico_N,Ft_pico_N,HS_malla,status,iter
+Sin exo,5.6655,4.2195,81.00,0.00,0.000,NaN,NaN,3,Solve_Succeeded,688
+Exo off (solo masa),5.9156,4.0171,88.08,0.00,0.000,NaN,NaN,4,Solve_Succeeded,798
+Exo on ideal,5.5447,3.7634,53.03,36.58,11.020,121.62,0.62,3,Solve_Succeeded,567
+Exo on interfaz dx = 0,5.6449,3.8321,49.62,36.58,10.423,124.21,0.64,5,Solve_Succeeded,929
+Exo on interfaz dx = 2 cm,5.6371,3.8267,50.83,36.39,10.937,123.71,45.23,5,Solve_Succeeded,705

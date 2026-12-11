@@ -185,7 +185,7 @@ classdef Orthosis < handle
 
         function PointVelocities = getPointVelocities(self)
             % [internal] Get cell array of structs describing point velocities in OpenSimAD format
-            PointVelocities = self.PointPositions;
+            PointVelocities = self.PointVelocities;
         end
 
         function [] = setOsimPath(self,osimPath)
@@ -294,6 +294,10 @@ classdef Orthosis < handle
                     self.PointPositions(end+1).body = osim_body_name;
                     self.PointPositions(end).point_in_body = location_in_body;
                     self.PointPositions(end).name = point_name;
+                    % same set of fields as S.bounds.points (see
+                    % updateExport3DPositionsVelocities), otherwise the
+                    % struct arrays cannot be concatenated
+                    self.PointPositions(end).reference_frame = 'ground';
                     self.meta_arg(end).type = 'position';
                 case 'vel'
                     self.PointVelocities(end+1).body = osim_body_name;

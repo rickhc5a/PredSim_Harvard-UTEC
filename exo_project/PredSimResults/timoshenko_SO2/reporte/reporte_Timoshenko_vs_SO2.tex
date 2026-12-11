@@ -1,0 +1,481 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,float,xcolor}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\decimalpoint
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\bv}[1]{\mathbf{#1}}
+
+\title{Interfaz humano--exoesqueleto de tobillo como viga de Timoshenko:\\
+modelo, verificación y comparación con SO2 en PredSim}
+\author{Modelo musculoesquelético \code{Falisse_et_al_2022_exo}}
+\date{10 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Resumen}
+El caso SO2 (modelo \emph{con} la masa del exo + torque ideal) aplica el torque del exoesqueleto (perfil de Zhang et~al.\ 2017) como un
+\emph{momento ideal} entre la tibia y el pie. Aquí ese torque ya no entra directo a la
+articulación. El motor actúa entre las dos piezas del exo (\code{exo_shank} y
+\code{exo_foot}), y la persona solo recibe cargas a través de (i)~el \emph{cuff} en la pierna,
+donde el tejido blando se modela como una viga de Timoshenko corotacional, y (ii)~la placa del pie,
+unida rígidamente al calcáneo en el punto $P$. Esto permite estudiar el
+\emph{desalineamiento} $(dx,dy)$ entre la articulación del exo y el tobillo anatómico.
+
+\begin{itemize}
+\item \textbf{Verificación:} 9/9 pruebas del modelo pasan (fuerzas nulas sin deformación,
+acción--reacción, trabajo virtual, equilibrio, disipación, convergencia).
+\item \textbf{Alineado} ($dx=dy=0$): la persona recibe exactamente el torque del motor
+($|\tau_h-\tau_m|<10^{-13}$\,Nm) y el costo de transporte (COT) difiere de SO2 en solo
+$-0.07$\,\%. El modelo reproduce SO2.
+\item \textbf{Desalineado} ($dx=20$\,mm, $dy=10$\,mm): el tobillo recibe hasta 2.10\,Nm
+\emph{más} que el motor ($\tau_h=\tau_m+\Delta\bv O\times\bv F_A$), el corte en el cuff
+pasa de 6.6 a 19.8\,N (aparece incluso con el motor apagado) y el COT baja $0.49$\,\%
+respecto de SO2.
+\item Se compara contra cuatro referencias: sin exo, exo pasivo (solo masa), SO2 y la versión alineada (casos A--E, \S\ref{sec:casos}).
+\item \textbf{Pendiente:} el peso del exo (26\,N por pierna) no pasa por el tejido en el modelo de interfaz y el tejido llega a comprimirse un 40\,\%; ver Preguntas clave y Limitaciones.
+\item Ambas optimizaciones convergieron (\emph{Optimal Solution Found}) y el residuo de
+equilibrio de la interfaz es $\sim 10^{-14}$\,Nm en todo el ciclo.
+\end{itemize}
+
+%=====================================================================
+\section{Cómo funciona el modelo}
+
+\subsection{Idea general}
+La Figura~\ref{fig:dcl} muestra el sistema en el plano sagital, expresado en el marco del pie
+(calcáneo) con origen en el centro anatómico del tobillo $O_h$. Hay tres cuerpos:
+\begin{enumerate}
+\item \textbf{Pierna humana} (tibia), que gira un ángulo $\theta_h$ alrededor de $O_h$.
+\item \textbf{exo\_shank}, la barra del exo, que gira un ángulo $\theta_e$ alrededor de la articulación del exo
+$O_e=(dx,dy)$. El motor aplica el torque $\tau_m$ sobre esta barra.
+\item \textbf{exo\_foot}, la placa del pie, soldada al pie en $P$.
+\end{enumerate}
+El cuff de la barra del exo (punto $B$) toca la pierna (punto $A$) a través del tejido blando.
+Ese tejido es una viga corta de espesor $L_0$ que resiste estirarse, cortarse y flexionarse.
+Si $O_e$ coincide con $O_h$, el exo y la pierna giran juntos y todo el torque pasa a la persona.
+Si están desalineados, el exo y la pierna describen arcos distintos, el tejido se deforma y
+aparecen fuerzas parásitas (corte y presión) y un torque diferente en el tobillo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{DCL_exo_tobillo.png}
+\caption{Diagrama de cuerpo libre. Izquierda: sistema con desalineamiento $dx,dy$.
+(a)~barra del exo; (b)~placa del pie; (c)~cargas que recibe la persona.}
+\label{fig:dcl}
+\end{figure}
+
+\subsection{Geometría}
+Con $\bv R(\theta)$ la rotación plana:
+\begin{align}
+\bv A &= \bv R(\theta_h)\,\bv r_h, &
+\bv B &= \bv O_e + \bv R(\theta_e)\,\bv r_e, &
+\bv O_e &= (dx,\,dy).
+\end{align}
+$\bv r_h=(0,\,0.20)$\,m ubica el cuff a 20\,cm sobre el tobillo. $\bv r_e$ se calcula
+automáticamente para que, al colocar el exo, $B$ quede sobre la piel a una distancia $L_0$
+delante de $A$. Así, cambiar $dx,dy$ cambia la geometría de palanca, no el espesor del
+tejido. La configuración sin tensión se toma en la postura de colocación
+($\theta_h=\theta_e=0$), es decir, sin precarga al ponerse el exo.
+
+\subsection{Tejido blando: viga de Timoshenko corotacional}
+La cuerda de la viga es $\bv l=\bv B-\bv A$, con longitud $L=\|\bv l\|$, ángulo
+$\alpha=\operatorname{atan2}(l_y,l_x)$, normal $\bv n=\bv l/L$ y tangente $\bv t$.
+La formulación \emph{corotacional} resta la rotación rígida de la cuerda, de modo que solo
+la deformación real del tejido genera fuerza:
+\begin{equation}
+\bv z=\begin{bmatrix} L-L_{\text{ref}}\\ (\theta_h-\theta_{h0})-(\alpha-\alpha_0)\\
+(\theta_e-\theta_{e0})-(\alpha-\alpha_0)\end{bmatrix}
+\quad\text{(alargamiento, giro relativo en $A$, giro relativo en $B$).}
+\end{equation}
+Las rigideces salen de la sección del cuff ($A_s=WH$, $I=WH^3/12$) con corrección de
+Timoshenko por corte:
+\begin{equation}
+\psi=\frac{12EI}{\kappa G A_s L_0^2},\quad
+k_1=\frac{EA_s}{L_0},\quad
+k_4=\frac{(4+\psi)EI}{(1+\psi)L_0},\quad
+k_5=\frac{(2-\psi)EI}{(1+\psi)L_0},\quad
+\bv K=\begin{bmatrix}k_1&0&0\\0&k_4&k_5\\0&k_5&k_4\end{bmatrix}.
+\end{equation}
+Las resultantes son $\bv g=[N,\,m_A,\,m_B]^T=\bv K\bv z\;(+\,\bv C\dot{\bv z}$, Kelvin--Voigt
+con $\bv C=\beta\bv K$). Las cargas sobre los cuerpos son:
+\begin{equation}
+\bv F_B=-N\,\bv n+\frac{m_A+m_B}{L}\,\bv t,\qquad \bv F_A=-\bv F_B,\qquad
+M_A=-m_A,\qquad M_B=-m_B .
+\end{equation}
+
+\subsection{Equilibrio del exo y torque que llega al tobillo}
+La barra del exo se considera sin masa y cuasiestática. En cada instante el ángulo del exo
+$\theta_e$ es el que equilibra el motor con el tejido:
+\begin{equation}
+\tau_m+\underbrace{\bv b\times\bv F_B+M_B}_{\tau_e(\theta_h,\theta_e)}=0,\qquad \bv b=\bv B-\bv O_e .
+\label{eq:eq}
+\end{equation}
+El torque que recibe la pierna respecto a $O_h$ es
+\begin{equation}
+\tau_h=\bv A\times\bv F_A+M_A=\tau_m+\Delta\bv O\times\bv F_A,\qquad \Delta\bv O=(dx,dy).
+\label{eq:tauh}
+\end{equation}
+Esta es la ecuación clave. Si el exo está alineado ($\Delta\bv O=\bv 0$), $\tau_h=\tau_m$ y se
+recupera SO2. Si no, la fuerza del cuff actúa con un brazo extra $\Delta\bv O$ y el torque
+cambia. La placa del pie cierra el equilibrio del exo completo:
+\begin{equation}
+\bv F_{\text{pie}}=\bv F_B,\qquad M_{\text{pie}}=(\bv B-\bv P)\times\bv F_B+M_B ,
+\end{equation}
+de modo que el motor es una fuerza interna. La persona en conjunto recibe fuerza neta y
+momento neto nulos (prueba 7), igual que con un exo real.
+
+\subsection{Resolución dentro de la optimización}
+La ecuación~\eqref{eq:eq} es no lineal en $\theta_e$. Para que PredSim/IPOPT pueda derivarla,
+se resuelve con un método de Newton \emph{desenrollado}: un número fijo de operaciones
+(continuación del torque en 4 niveles, $0,\tfrac13,\tfrac23,1$, $\times$ 3 iteraciones $=12$ pasos; paso limitado a 0.1\,rad,
+con un punto de partida geométrico). El resultado es una función CasADi suave
+$f(q,\tau_m)\rightarrow(\theta_e,\bv F_A,M_A,\bv F_{\text{pie}},M_{\text{pie}},\tau_h,F_n,F_s,\dots)$.
+Además se devuelve el residuo de~\eqref{eq:eq} para comprobar la convergencia.
+
+\subsection{Conexión con PredSim}
+\begin{itemize}
+\item Ángulo: $\theta_h=\theta_{h0}-q$, con $q$ = \code{ankle_angle} (la dorsiflexión inclina la pierna hacia adelante).
+\item Torque del motor $\tau_m$: el \emph{mismo} perfil de Zhang que SO2
+(\code{desired_torque_generator}, $M_p=0.55$\,Nm/kg $\times$ 67.99\,kg $=37.39$\,Nm,
+$t_p=49.5$\,\%, $t_r=29.5$\,\%, $t_f=9.1$\,\%).
+\item $\bv F_A$ y $M_A$ se aplican a \code{tibia} en el punto $A$, y $\bv F_{\text{pie}}$ y
+$M_{\text{pie}}$ al \code{calcn} en $P$. Ambos se expresan en el marco del calcn
+(\code{Orthosis.addBodyForce/addBodyMoment}).
+\item Centros articulares tomados del \code{.osim} y verificados: \code{tibia_r_offset} en
+\code{ankle_r} $=(0,-0.41569,0)$; \code{talus_r_offset} en \code{subtalar_r} $=(-0.04457,
+-0.03834,\pm0.00724)$, el negativo da el tobillo en el marco del calcn (z cambia de signo
+en el lado izquierdo). Existen \code{tibia_r/l} y \code{calcn_r/l}.
+\item En SO2, en cambio, se aplica un par puro: $+T$ en la tibia y $-T$ en el calcn.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Parámetros de la interfaz (\code{exoInterfaceParams.m}).}
+\begin{tabular}{lll}
+\toprule
+Parámetro & Valor & Significado\\
+\midrule
+$E$, $G$ & 100\,kPa, 35\,kPa & módulos efectivos del tejido (ilustrativos)\\
+$H\times W$ & $60\times80$\,mm & contacto del cuff\\
+$L_0$, $\kappa$ & 30\,mm, 5/6 & espesor del tejido, factor de corte\\
+$\beta$ & 0.05\,s & retardo viscoso (no usado en la OCP, ver \S\ref{sec:lim})\\
+$\bv r_h$ & $(0,\,0.20)$\,m & cuff en la pierna, desde el tobillo\\
+$\bv P$ & $(0.04,\,-0.05)$\,m & unión placa--pie (marco del pie)\\
+$dx$, $dy$ & 0 / 20\,mm, 0 / 10\,mm & desalineamiento (anterior, superior)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Verificación del modelo}
+\code{test_exoInterface.m} (antes de PredSim), resultado \textbf{9 PASS / 0 FAIL}:
+\begin{enumerate}
+\item Sin deformación $\Rightarrow$ fuerza nula.
+\item Rotación rígida alineada sin torque $\Rightarrow$ sin fuerza en el tejido.
+\item Acción--reacción: $\bv F_A=-\bv F_B$.
+\item Torques por trabajo virtual ($-\bv J_z^T\bv g$) = torques por fuerzas.
+\item Alineado: $\tau_h=\tau_m$ y residuo nulo.
+\item Desalineado: se cumple $\tau_h=\tau_m+dx\,F_{Ay}-dy\,F_{Ax}$ (con 30\,Nm: $\tau_h=31.05$\,Nm,
+$F_n=155$\,N).
+\item Momento neto sobre la persona $=0$ (el motor es interno).
+\item Disipación $\ge0$ en 200 estados aleatorios.
+\item Newton convergido en todo el rango de marcha (peor residuo $7\times10^{-8}$\,Nm).
+\end{enumerate}
+
+%=====================================================================
+\section{Casos comparados}
+\label{sec:casos}
+Para que quede claro qué incluye cada simulación, se comparan cinco casos con el mismo
+modelo de persona, solver (\code{ma57}), guess (\code{IK_Guess_Full_GC}) y velocidad
+($v=1.25$\,m/s). Los casos A--C son los \emph{baselines} existentes
+(\code{run_baselines.m}). D y E son las corridas nuevas
+(\code{run_SO2_timoshenko.m}, copia del script de C que solo cambia la función del exo y fija $dx,dy$).
+
+\begin{table}[H]
+\centering
+\caption{Casos. ``Masa del exo'' = cuerpos \code{exo_shank} (2.69\,kg) y \code{exo_foot}
+(0.31\,kg) por pierna, soldados a tibia y calcáneo en el \code{.osim}.}
+\small
+\begin{tabular}{llccl}
+\toprule
+& Caso & Masa exo & Torque & Cómo llega el torque a la persona\\
+\midrule
+A & Sin exo & no & no & ---\\
+B & Exo pasivo & sí & no & ---\\
+C & \textbf{SO2}: exo + torque ideal & sí & Zhang & momento puro tibia/calcn\\
+D & Timoshenko alineado & sí & Zhang & fuerzas por el tejido (cuff) + placa, $dx=dy=0$\\
+E & Timoshenko desalineado & sí & Zhang & ídem, $dx=20$\,mm, $dy=10$\,mm\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Torque Zhang en C, D y E: \emph{idéntico} ($M_p=0.55$\,Nm/kg $\times$ 67.99\,kg $=37.39$\,Nm,
+$t_p=49.5$\,\%, $t_r=29.5$\,\%, $t_f=9.1$\,\%). Entre C, D y E solo cambia \emph{cómo} llega ese torque.
+
+\begin{table}[H]
+\centering
+\caption{Convergencia de las corridas nuevas.}
+\begin{tabular}{lccc}
+\toprule
+Caso & IPOPT & Iteraciones & Tiempo\\
+\midrule
+D: Timoshenko alineado & Optimal Solution Found & 818 & 49.9\,min\\
+E: Timoshenko desalineado & Optimal Solution Found & 824 & 60.2\,min\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Resultados}
+
+\begin{table}[H]
+\centering
+\caption{Costo metabólico (Bhargava 2004).}
+\begin{tabular}{llcc}
+\toprule
+& Caso & COT [J/kg/m] & $\Delta$COT vs C (SO2)\\
+\midrule
+A & Sin exo & 4.2195 & $+12.1$\,\%\\
+B & Exo pasivo & 4.0171 & $+6.7$\,\%\\
+C & SO2: exo + torque ideal & 3.7634 & ---\\
+D & Timoshenko alineado & 3.7606 & $-0.07$\,\%\\
+E & Timoshenko desalineado & 3.7448 & $-0.49$\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Cargas de la interfaz, lado derecho, ciclo completo (\code{R.orthosis.separate}).
+Solo existen en D y E: en C no hay cuff ni tejido. El lado izquierdo es simétrico.}
+\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{D: alineado} & \multicolumn{3}{c}{E: desalineado}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Variable & mín & máx & media & mín & máx & media\\
+\midrule
+$\tau_h$ torque en la pierna [Nm] & 0.00 & 37.36 & 8.27 & $-0.34$ & 39.17 & 8.87\\
+$F_n$ normal en el cuff [N] & 0.00 & 184.89 & 40.94 & $-0.59$ & 194.53 & 43.58\\
+$F_s$ corte en el cuff [N] & $-6.62$ & 0.00 & $-1.28$ & $-18.56$ & 19.77 & $-8.30$\\
+Compresión del tejido $1-L/L_0$ & \multicolumn{3}{c}{hasta 38\,\%} & \multicolumn{3}{c}{hasta 40\,\%}\\
+Giro exo--pierna $\theta_e-\theta_h$ & \multicolumn{3}{c}{hasta 3.3$^\circ$} & \multicolumn{3}{c}{hasta 3.7$^\circ$}\\
+Residuo de equilibrio [Nm] & \multicolumn{3}{c}{$|r|\le6.4\times10^{-14}$} & \multicolumn{3}{c}{$|r|\le5.9\times10^{-14}$}\\
+$\max|\tau_h-\tau_m|$ [Nm] & \multicolumn{3}{c}{$6\times10^{-14}$} & \multicolumn{3}{c}{2.10}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Interpretación.}
+\begin{itemize}
+\item \textbf{D reproduce SO2 (C).} El torque que llega a la persona es exactamente
+el del motor, el COT cambia $-0.07$\,\% y la cinemática del tobillo difiere $0.35^\circ$ RMS. La
+pequeña diferencia restante se debe a que la carga entra como fuerzas (cuff y placa)
+en lugar de un par puro.
+\item \textbf{El desalineamiento (E) cambia el torque efectivo.} El
+término $\Delta\bv O\times\bv F_A$ suma hasta 2.10\,Nm cerca del pico (la media pasa de 8.27 a
+8.87\,Nm, $+7$\,\%). Esa asistencia extra explica la baja adicional de COT ($-0.49$\,\%).
+\item \textbf{Aparecen fuerzas parásitas.} El corte en el cuff triplica su máximo (6.6\,$\rightarrow$\,19.8\,N),
+cambia de signo alrededor del 60\,\% del ciclo y se mantiene en $\sim$17\,N durante el balanceo
+\emph{con el motor prácticamente apagado}, porque la pierna y el exo describen arcos distintos.
+Repartido en el área del cuff equivale a $\sim$40\,kPa de presión y $\sim$4\,kPa de corte.
+\item \textbf{La baja de COT en E no significa que desalinear sea mejor.} El costo metabólico del
+modelo no penaliza la presión ni el corte en el tejido (comodidad, lesiones, deslizamiento del cuff),
+que es justamente lo que empeora.
+\item \textbf{Ojo con los baselines A y B.} B tiene unos 6\,kg más que A y aun así un COT 4.8\,\% menor.
+Esto no es esperable y viene de las corridas existentes, no de este trabajo. Conviene revisarlo
+(por ejemplo, si el modelo sin exo de \code{exo_project/Subjects} difiere en algo más que los cuerpos del exo).
+\end{itemize}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=1,height=0.9\textheight]{figuras_Timoshenko_vs_SO2.pdf}
+\caption{COT y tobillo (ángulo y momento articular) de los cinco casos.}
+\label{fig:kin}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[page=2,height=0.9\textheight]{figuras_Timoshenko_vs_SO2.pdf}
+\caption{Torque del motor vs torque recibido por la pierna, fuerza normal y de corte en el cuff, y
+residuo de equilibrio (casos D y E).}
+\label{fig:int}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[page=3,width=\textwidth]{figuras_Timoshenko_vs_SO2.pdf}
+\caption{Estado del tejido: giro relativo exo--pierna, compresión del tejido y torque extra por desalineamiento.}
+\label{fig:tej}
+\end{figure}
+
+%=====================================================================
+\section{Preguntas clave}
+
+\subsection*{¿Cuál es la idea general?}
+Pasar de un torque \emph{ideal} (que el exo entrega perfecto a la articulación) a un torque
+\emph{transmitido}, que tiene que pasar por el tejido blando de la pierna. Así se puede medir
+cuánto torque llega de verdad, qué fuerzas soporta la piel en el cuff y qué pasa cuando la articulación
+del exo no coincide con el tobillo. Todo esto ocurre dentro de la optimización, así que la marcha se
+adapta a esas cargas.
+
+\subsection*{¿Hay $k$? ¿Hay $b$? ¿Qué valores?}
+Sí hay $k$, pero no es un único resorte: es la matriz de rigidez $3\times3$ de la viga (\S1.3),
+calculada a partir de $E$, $G$ y la geometría del cuff:
+\[
+k_1=16\,000\ \text{N/m (axial/compresión)},\quad
+k_4=5.78\ \text{Nm/rad},\quad k_5=-3.82\ \text{Nm/rad (flexión)},\quad \psi=13.7 .
+\]
+$\psi\gg1$ significa que el tejido es corto y grueso, y que domina el corte sobre la flexión.
+Visto desde el tobillo, la interfaz equivale a un \textbf{resorte torsional de $K_{\text{eq}}\approx646$\,Nm/rad}
+($\approx k_1 r_h^2$; medido en el modelo: con 37.4\,Nm el exo gira 3.3$^\circ$ respecto de la pierna).
+Como referencia, los barridos anteriores de resorte--amortiguador usaron $K=30$, 150 y 2000\,Nm/rad.
+
+$b$: el modelo tiene amortiguamiento Kelvin--Voigt $\bv C=\beta\bv K$ con $\beta=0.05$\,s
+($c_1=\beta k_1=800$\,N\,s/m). Sin embargo, \textbf{en las corridas de PredSim $b=0$}: con el exo sin masa
+y el torque prescrito, la velocidad del exo no está definida y el término viscoso no se puede resolver
+(ver Limitaciones). El efecto de $b$ solo se estudió offline (prueba dinámica, parte~3 del test).
+
+\subsection*{¿Qué fuerzas soporta el ``resorte''?}
+Las resultantes de la viga: $N$ (compresión del tejido, $\approx F_n$), el corte $V=(m_A+m_B)/L$
+($\approx F_s$) y los momentos $m_A$, $m_B$ en cada extremo. Esas resultantes se convierten en
+$\bv F_A$, $M_A$ sobre la pierna, y por equilibrio del exo en $\bv F_{\text{pie}}$, $M_{\text{pie}}$ sobre el pie.
+Todas quedan guardadas por instante en \code{R.orthosis.separate}.
+
+\subsection*{¿Cómo se resuelve? ¿Es FEA? ¿Es análisis de malla?}
+Es \textbf{un solo elemento finito de viga} (2 nodos: $A$ en la pierna y $B$ en el exo) en formulación
+corotacional. Es decir, es la pieza básica de un FEA, pero \emph{sin malla} de un continuo:
+\begin{itemize}
+\item 3 deformaciones básicas $\bv z$ y una matriz de rigidez $3\times3$. El material es lineal y la no
+linealidad es solo geométrica (grandes giros, resueltos con la formulación corotacional).
+\item El Jacobiano $\partial\bv z/\partial(\theta_h,\theta_e)$ es analítico y de primer orden (\code{Jz} en el código).
+\item Solo hay \textbf{1 incógnita} ($\theta_e$) y 1 ecuación de equilibrio, que se resuelve con Newton
+(derivada exacta $\partial r/\partial\theta_e$ por diferenciación automática) en 12 iteraciones fijas.
+\item La función completa tiene $\approx1\,500$ operaciones. Se evalúa en microsegundos y es derivable.
+\end{itemize}
+
+\subsection*{¿Cuáles son las incógnitas? ¿Las fuerzas del resorte--amortiguador no son incógnitas?}
+No son incógnitas independientes: \textbf{salen de la deformación} (método de rigidez, igual que en FEA,
+donde se resuelven desplazamientos y las fuerzas se calculan después). En cada instante PredSim ya fija
+$q$ (y con él $\theta_h=-q$) y el perfil fija $\tau_m$. Entonces:
+\begin{enumerate}
+\item Se supone $\theta_e$.
+\item Con $\theta_h,\theta_e$ salen la geometría ($\bv A$, $\bv B$, $L$, $\alpha$) y la deformación $\bv z$.
+\item La ley constitutiva da las fuerzas del tejido: $\bv g=[N,m_A,m_B]^T=\bv K\bv z$, sin nada que despejar.
+\item De ahí salen $\bv F_B$, $M_B$ (sobre el exo) y $\bv F_A=-\bv F_B$, $M_A$ (sobre la pierna).
+\end{enumerate}
+La barra del exo es un cuerpo plano con 3 ecuaciones de equilibrio:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Ecuación & Incógnitas que aparecen\\
+\midrule
+$\Sigma F_x=0$, $\Sigma F_y=0$ & reacción del pin en $O_e$, $\bv R_E$ (2 componentes)\\
+$\Sigma M_{O_e}=0$: $\tau_m+\bv b\times\bv F_B(\theta_e)+M_B(\theta_e)=0$ & $\theta_e$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Al tomar momentos en $O_e$ la reacción desaparece. Queda \textbf{1 ecuación con 1 incógnita}
+($\theta_e$), que resuelve el Newton. Después, $\bv R_E=\bv F_B$ sale de las ecuaciones de fuerza.
+
+Las fuerzas \emph{sí} serían incógnitas si el tejido fuera rígido: el lazo pierna--exo sería hiperestático y
+la estática sola no alcanzaría. Justamente la rigidez del tejido es lo que permite calcularlas. Con amortiguamiento
+($b\neq0$) la fuerza dependería de $\dot\theta_e$, y $\theta_e$ pasaría a ser un \emph{estado} con su propia
+ecuación diferencial (lo que exige darle masa al exo). Por eso en estas corridas $b=0$.
+
+Visto desde PredSim, $\theta_e$ no es variable del NLP: queda eliminado dentro de la función de interfaz y las
+cargas entran como funciones de $q$. La alternativa equivalente sería agregar $\theta_e$ como variable de IPOPT y
+el equilibrio como restricción. Esa versión permitiría incluir $b$ y la masa del exo.
+
+\subsection*{¿Cómo lo resuelve PredSim?}
+PredSim plantea la marcha como un \textbf{problema de control óptimo} resuelto por
+\emph{colocación directa}:
+\begin{itemize}
+\item Medio ciclo de marcha con simetría, 50 intervalos y colocación de Radau de grado 3.
+\item Estados (posiciones y velocidades articulares, activaciones, fuerzas musculares) y controles en
+cada punto se vuelven variables. Las ecuaciones de la dinámica se imponen como restricciones.
+\item El NLP resultante tiene \textbf{74\,504 variables, 69\,504 restricciones de igualdad y 28\,350 de
+desigualdad}.
+\item IPOPT lo resuelve con derivadas exactas de primer orden (CasADi, diferenciación automática), Hessiano
+aproximado por L-BFGS (\emph{limited-memory}) y solver lineal \code{ma57}.
+\item La función de la interfaz se evalúa en cada punto de malla para cada pierna. Sus fuerzas entran como
+cargas externas en la dinámica multicuerpo (\emph{external function} de OpenSimAD, regenerada para los
+nuevos puntos de aplicación).
+\item El costo a minimizar es el de PredSim (energía metabólica, activaciones, aceleraciones, etc.). La
+interfaz no agrega términos al costo.
+\end{itemize}
+
+\subsection*{¿Deberíamos usar ANSYS? ¿Qué tan chico es nuestro modelo?}
+Nuestro modelo es deliberadamente pequeño: 1 elemento, 3 deformaciones, 1 incógnita. Esto es necesario
+porque IPOPT lo evalúa y deriva cientos de veces por iteración, durante $\sim$800 iteraciones. Un modelo
+3D en ANSYS de pierna + cuff (tejido hiperelástico, contacto, $10^4$--$10^6$ grados de libertad) tarda
+segundos o minutos por solución y no entrega derivadas a IPOPT, así que \textbf{no se puede meter dentro
+de PredSim}. Sí es la herramienta correcta \emph{fuera} de la optimización:
+\begin{enumerate}
+\item \textbf{Calibración:} ajustar $k_1,k_4,k_5$ (o $E,G$) de la viga para que reproduzca la
+fuerza--desplazamiento del modelo 3D en compresión, corte y giro. Es un modelo reducido calibrado con FEA.
+\item \textbf{Post-proceso:} tomar las fuerzas $F_n$, $F_s$ y $M$ que salen de PredSim y aplicarlas al
+modelo 3D para obtener la distribución de presiones y los picos de esfuerzo en la piel.
+\end{enumerate}
+
+\subsection*{¿El diagrama de cuerpo libre considera el peso del exo?}
+\textbf{En la interfaz, no.} La barra del exo se trata sin masa y cuasiestática (ec.~\eqref{eq:eq}). \textbf{En
+PredSim, sí, pero por otro camino.} \code{exo_shank} (2.69\,kg) y \code{exo_foot} (0.31\,kg) están
+\emph{soldados} a la tibia y al calcáneo en el \code{.osim}, así que su peso e inercia actúan sobre la
+persona de forma rígida, sin pasar por el tejido. La masa total y el efecto metabólico están bien, pero
+\textbf{las fuerzas en el cuff no incluyen el peso del exo}: $W=26.4$\,N, del mismo orden que el corte
+calculado (6.6--19.8\,N). En el balanceo también falta la fuerza inercial del exo al acelerar la pierna.
+
+\textbf{¿Deberíamos considerarlo? Sí, es el siguiente paso recomendado.} Agregar a la ecuación de
+equilibrio del exo el peso (y opcionalmente la inercia) de \code{exo_shank},
+$\tau_m+\tau_e+\bv r_G\times m\bv g\;(-J\ddot\theta_e)=0$, y repartir su peso entre cuff y placa en vez de
+soldarlo a la tibia.
+
+\subsection*{¿Y el peso del tejido blando?}
+No hace falta agregarlo. La masa del tejido ya está incluida en la masa del segmento tibia (3.06\,kg,
+antropométrica). El volumen de tejido bajo el cuff ($60\times80\times30$\,mm) pesa $\approx0.15$\,kg
+($\approx1.5$\,N), despreciable frente a las fuerzas del cuff ($\sim$190\,N). Su dinámica propia (masa
+oscilante del tejido) también se desprecia.
+
+%=====================================================================
+\section{Limitaciones}
+\label{sec:lim}
+\begin{itemize}
+\item \textbf{Parámetros del tejido ilustrativos.} $E$ y $G$ no están calibrados para un
+sujeto. Con $dx=dy=0$ el torque en el tobillo no depende de ellos ($\tau_h=\tau_m$), pero sí la magnitud
+de las fuerzas en el cuff y, con desalineamiento, el torque extra. Calibrar con ANSYS o con literatura.
+\item \textbf{Compresión grande para un material lineal.} El tejido llega a comprimirse un 38--40\,\% de su
+espesor. A esas deformaciones el tejido real es no lineal (se rigidiza), así que un modelo hiperelástico o una
+$k_1$ dependiente de la compresión daría fuerzas más realistas.
+\item \textbf{Exo sin masa en la interfaz y sin amortiguamiento en la OCP} (ver Preguntas clave). La prueba
+dinámica offline muestra que sin amortiguamiento aparecen sobrepicos ($\tau_h$ hasta 34.2\,Nm con 30\,Nm de
+motor) que $b$ reduce a $\sim$31\,Nm.
+\item \textbf{Inconsistencia cinemática menor.} El \code{.osim} suelda el exo a la tibia ($\theta_e=\theta_h$),
+mientras que la interfaz predice hasta 3.7$^\circ$ de giro relativo. El efecto sobre la inercia es pequeño.
+\item \textbf{Modelo plano (sagital).} No hay desalineamiento medio-lateral ni rotaciones fuera del plano.
+\item \textbf{Medio ciclo con simetría.} \code{R.orthosis.separate} trae 50 de 100 puntos. El ciclo completo
+se reconstruye con el lado contrario desplazado 50\,\%, lo cual es exacto bajo la simetría impuesta.
+\item \textbf{Un solo desalineamiento probado.} Para conclusiones generales conviene un barrido de
+$dx,dy$ (el mapa cuasiestático está en \code{test_exoInterface.m}, parte~2).
+\end{itemize}
+
+%=====================================================================
+\section{Archivos y reproducibilidad}
+\begin{tabular}{ll}
+Modelo de la interfaz & \code{exo_project/soft_tissues_fea/}\\
+& \code{ankleExoTimoshenko.m, timoshenkoInterface.m,}\\
+& \code{buildExoInterfaceFunction.m, exoInterfaceParams.m}\\
+Pruebas & \code{soft_tissues_fea/test_exoInterface.m}\\
+Corridas & \code{exo_project/Plug&Play/run_SO2_timoshenko.m}\\
+Comparación / figuras & \code{compare_SO2_timoshenko.m}, \code{reporte_SO2_timoshenko.m}\\
+Resultados & \code{exo_project/PredSimResults/timoshenko_SO2/}\\
+Referencia SO2 & \code{PredSimResults/test_sebastian_k/baselines/with_exo_on/} (v1)\\
+\end{tabular}
+
+\end{document}

@@ -357,6 +357,25 @@ ineq_constr_syn = {}; % Initialize inequality constraint vector
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % Time step
 h = tfk/N;
+% >>> EXO_CL_PATCH (declaraciones)
+th_nomk = MX.sym('th_nomk', 2, d);   % theta nominal tobillos [r;l]
+om_nomk = MX.sym('om_nomk', 2, d);   % omega nominal tobillos [r;l]
+tau_assk = MX.sym('tau_assk', 2, 1); % torque de asistencia prescrito del intervalo [r;l], Nm
+Wimp_k = MX(2,1);                    % trabajo del par resorte-amortiguador en el intervalo [r;l], J
+idx_ank = [model_info.ExtFunIO.coordi.ankle_angle_r, ...
+           model_info.ExtFunIO.coordi.ankle_angle_l];
+% Parametros de los dos sistemas resorte-amortiguador (todo 0 = lazo abierto)
+cl_p = struct('k_dev',0,'b_dev',0,'k_hum',0,'b_hum',0, ...
+              'd_assist',5,'beta_assist',0.5,'eps_assist',1e-4,'sign_cl',-1);
+if isfield(S,'exo_cl') && ~isempty(S.exo_cl)
+    fn_cl = fieldnames(cl_p);
+    for i_cl = 1:numel(fn_cl)
+        if isfield(S.exo_cl, fn_cl{i_cl})
+            cl_p.(fn_cl{i_cl}) = S.exo_cl.(fn_cl{i_cl});
+        end
+    end
+end
+% <<< EXO_CL_PATCH
 % Loop over collocation points
 for j=1:d
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -440,6 +459,24 @@ for j=1:d
 
     % add orthosis moments from input variables
     M_ort_coord_totj = M_ort_coordk + M_ort_coordj;
+% >>> EXO_CL_PATCH (ley de control)
+th_j  = Qskj_nsc(idx_ank, j+1);                 % theta [rad]      (2x1: r;l)
+om_j  = Qdotskj_nsc(idx_ank, j+1);              % omega [rad/s]
+dth_j = th_j - th_nomk(:,j);                    % Delta theta
+dom_j = om_j - om_nomk(:,j);                    % Delta omega
+% senal de asistencia: torque prescrito del perfil (constante en el intervalo)
+s_j = sqrt(tau_assk.^2 + cl_p.eps_assist);      % senal suave, >= sqrt(eps)
+w_j = 0.5 + 0.5*tanh(cl_p.beta_assist*(s_j - cl_p.d_assist));   % w in (0,1)
+% sistema 1: dispositivo
+tau_dev_j = cl_p.sign_cl*( cl_p.k_dev*dth_j + cl_p.b_dev*dom_j );
+% sistema 2: humano modulado por asistencia
+tau_hum_j = cl_p.sign_cl*( (cl_p.k_hum*w_j).*dth_j + (cl_p.b_hum*w_j).*dom_j );
+M_exo_cl = MX(nq.all,1);
+M_exo_cl(idx_ank) = tau_dev_j + tau_hum_j;
+% trabajo del par resorte-amortiguador (cuadratura de Radau): int tau*omega dt
+Wimp_k = Wimp_k + B(j+1)*h*((tau_dev_j + tau_hum_j).*om_j);
+M_ort_coord_totj = M_ort_coord_totj + M_exo_cl;   % momento en coordenada, entra a Ti
+% <<< EXO_CL_PATCH
     M_ort_body_totj = M_ort_bodyk + M_ort_bodyj;
 
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -613,13 +650,26 @@ end
 if (S.subject.synergies)
     coll_input_vars_def = [coll_input_vars_def,{SynH_rk,SynH_lk,SynW_rk,SynW_lk}];
 end
-
+fprintf('\n[TIMING] Construyendo f_coll...\n');
+t_fcoll = tic;
+% >>> EXO_CL_PATCH (entradas de f_coll)
+coll_input_vars_def = [coll_input_vars_def, {th_nomk, om_nomk, tau_assk}];
+% <<< EXO_CL_PATCH
 f_coll = Function('f_coll',coll_input_vars_def,...
         {eq_constr, ineq_constr_deact, ineq_constr_act,...
-        ineq_constr_distance{:}, ineq_constr_syn,J});
+        ineq_constr_distance{:}, ineq_constr_syn,J,Wimp_k});
+
+fprintf('[TIMING] f_coll construido: %.2f s\n', toc(t_fcoll));
 
 % Repeat function for each mesh interval and assign evaluation to multiple threads
+fprintf('[TIMING] Construyendo f_coll_map (N=%d, mode=%s, threads=%d)...\n', ...
+    N, S.solver.parallel_mode, S.solver.N_threads);
+
+t_map = tic;
 f_coll_map = f_coll.map(N,S.solver.parallel_mode,S.solver.N_threads);
+
+fprintf('[TIMING] f_coll_map construido: %.2f s\n', toc(t_map));
+
 
 % evaluate function with opti variables
 coll_input_vars_eval = {tf,a(:,1:end-1), a_col, FTtilde(:,1:end-1), FTtilde_col,...
@@ -632,11 +682,55 @@ if (S.subject.synergies)
     coll_input_vars_eval = [coll_input_vars_eval,{SynH_r(:,1:end-1), SynH_l(:,1:end-1), SynW_r,SynW_l}];
 end
 
+% >>> EXO_CL_PATCH (valores nominales)
+if isfield(S,'exo_cl') && ~isempty(S.exo_cl) && isfield(S.exo_cl,'nominal_mat')
+    Sn_cl = load(S.exo_cl.nominal_mat, 'q_col_opt_unsc', 'qdot_col_opt_unsc');
+    assert(isfield(Sn_cl,'q_col_opt_unsc') && isfield(Sn_cl,'qdot_col_opt_unsc'), ...
+        'El .mat nominal no tiene q_col_opt_unsc/qdot_col_opt_unsc. Re-corre la base con el parche.');
+    th_nom = Sn_cl.q_col_opt_unsc.rad(:, idx_ank)';     % 2 x (d*N), rad
+    om_nom = Sn_cl.qdot_col_opt_unsc.rad(:, idx_ank)';  % 2 x (d*N), rad/s
+    assert(isequal(size(th_nom), [2, d*N]), ...
+        'La nominal tiene otra malla (N o d distintos) que esta corrida.');
+else
+    th_nom = zeros(2, d*N);  om_nom = zeros(2, d*N);
+end
+% perfil de asistencia prescrito por intervalo (2 x N), replica ankleExoCustom
+tau_ass_mesh = zeros(2, N);
+if isfield(S,'exo_cl') && ~isempty(S.exo_cl)
+    tau_ass_mesh = exo_assist_profile_mesh(S, N);
+    % verificacion contra la ortesis real: 2 cuerpos por lado, |T| cada uno
+    [~, Mb_chk] = f_orthosis_mesh_all(zeros(nq.all,N), zeros(nq.all,N), zeros(nq.all,N), zeros(NMuscle,N));
+    nb_real = norm(full(Mb_chk), 'fro');
+    nb_prof = sqrt(2)*norm(tau_ass_mesh, 'fro');
+    fprintf('[EXO_CL] max|tau_assist| = %.2f Nm | ||M_body|| ortesis = %.2f vs perfil*sqrt(2) = %.2f\n', ...
+        max(abs(tau_ass_mesh(:))), nb_real, nb_prof);
+    if abs(nb_real - nb_prof) > 1e-3*max(1, nb_real)
+        warning('EXO_CL: el perfil reconstruido NO coincide con el momento de la ortesis. Revisa exo_assist_profile_mesh.');
+    end
+end
+coll_input_vars_eval = [coll_input_vars_eval, {th_nom, om_nom, tau_ass_mesh}];
+% <<< EXO_CL_PATCH
 coll_ineq_constr_distance = cell(1,length(ineq_constr_distance));
 
+fprintf('[TIMING] Evaluando f_coll_map...\n');
+t_eval = tic;
+
 [coll_eq_constr, coll_ineq_constr_deact, coll_ineq_constr_act,...
-    coll_ineq_constr_distance{:}, coll_ineq_constr_syn,Jall] =...
+    coll_ineq_constr_distance{:}, coll_ineq_constr_syn,Jall,coll_Wimp] =...
     f_coll_map(coll_input_vars_eval{:});
+
+fprintf('[TIMING] f_coll_map evaluado: %.2f s\n', toc(t_eval));
+
+% >>> EXO_CL_PATCH_PASS (restriccion de pasividad)
+% Si S.exo_cl.passivity = true: el trabajo neto del par resorte-amortiguador, sumado sobre
+% ambos tobillos y la media zancada, no puede superar S.exo_cl.W_max (por defecto 0 J).
+if isfield(S,'exo_cl') && ~isempty(S.exo_cl) && isfield(S.exo_cl,'passivity') && S.exo_cl.passivity
+    if isfield(S.exo_cl,'W_max'), W_max_cl = S.exo_cl.W_max; else, W_max_cl = 0; end
+    opti.subject_to(sum(coll_Wimp(:)) <= W_max_cl);
+    fprintf('[EXO_CL] Restriccion de pasividad activa: W_imp_total <= %g J\n', W_max_cl);
+end
+% <<< EXO_CL_PATCH_PASS
+
 
 % equality constraints
 opti.subject_to(coll_eq_constr == 0);
@@ -795,6 +889,9 @@ if ~S.post_process.load_prev_opti_vars
     options.ipopt.mu_strategy           = 'adaptive';
     options.ipopt.max_iter              = S.solver.max_iter;
     options.ipopt.linear_solver         = S.solver.linear_solver;
+    if strcmpi(S.solver.linear_solver,'ma57') || strcmpi(S.solver.linear_solver,'ma97')
+        options.ipopt.hsllib = 'C:\hsl\libhsl.dll';
+    end
     options.ipopt.tol                   = 1*10^(-S.solver.tol_ipopt);
     options.ipopt.constr_viol_tol       = 1*10^(-S.solver.constr_viol_tol_ipopt);
     opti.solver('ipopt', options);
@@ -1373,11 +1470,49 @@ R.ground_reaction.threshold = HS_threshold;
 R.ground_reaction.initial_contact_side = HS1;
 R.ground_reaction.idx_GC = idx_GC;
 R.spatiotemp.dist_trav = dist_trav_opt;
+% >>> EXO_CL_PATCH_POST (dispositivo vs humano, en puntos de colocacion)
+try
+    nCol = d*N;
+    tau_presc_col = tau_ass_mesh(:, ceil((1:nCol)/d));                   % 2 x (d*N), Nm
+    s_col = sqrt(tau_presc_col.^2 + cl_p.eps_assist);
+    w_col = 0.5 + 0.5*tanh(cl_p.beta_assist*(s_col - cl_p.d_assist));
+    dth_col = q_col_opt_unsc.rad(:,idx_ank)'    - th_nom;
+    dom_col = qdot_col_opt_unsc.rad(:,idx_ank)' - om_nom;
+    R.exo_cl.params     = cl_p;
+    R.exo_cl.t_col      = tgrid_ext(find(mod(0:numel(tgrid_ext)-1, d+1) ~= 0));
+    R.exo_cl.tau_presc  = tau_presc_col;                                 % [r;l] x (d*N)
+    R.exo_cl.w          = w_col;
+    R.exo_cl.dtheta     = dth_col;
+    R.exo_cl.domega     = dom_col;
+    R.exo_cl.tau_dev    = cl_p.sign_cl*(cl_p.k_dev*dth_col + cl_p.b_dev*dom_col);
+    R.exo_cl.tau_hum    = cl_p.sign_cl*((cl_p.k_hum*w_col).*dth_col + (cl_p.b_hum*w_col).*dom_col);
+    R.exo_cl.tau_total  = R.exo_cl.tau_presc + R.exo_cl.tau_dev + R.exo_cl.tau_hum;
+    % trabajo del par resorte-amortiguador por tobillo en media zancada (cuadratura de Radau)
+    om_act = qdot_col_opt_unsc.rad(:,idx_ank)';                          % 2 x (d*N), rad/s
+    Bw = repmat(reshape(B(2:d+1),1,[]), 1, N);                           % 1 x (d*N)
+    R.exo_cl.W_dev   = (tf_opt/N)*sum((R.exo_cl.tau_dev.*om_act).*Bw, 2);   % J
+    R.exo_cl.W_hum   = (tf_opt/N)*sum((R.exo_cl.tau_hum.*om_act).*Bw, 2);   % J
+    R.exo_cl.W_imp   = R.exo_cl.W_dev + R.exo_cl.W_hum;                     % J por tobillo
+    R.exo_cl.W_imp_total = sum(R.exo_cl.W_imp);                              % J, ambos tobillos, media zancada
+    fprintf('[EXO_CL] Trabajo del par resorte-amortiguador (media zancada): r=%.3f J, l=%.3f J, total=%.3f J\n', ...
+        R.exo_cl.W_imp(1), R.exo_cl.W_imp(2), R.exo_cl.W_imp_total);
+    if max(abs(tau_presc_col(:))) < 1e-3
+        warning('EXO_CL: perfil de asistencia ~ 0; w sera ~0.');
+    end
+catch ME_cl
+    warning('EXO_CL post-proceso fallo: %s', ME_cl.message);
+end
+% <<< EXO_CL_PATCH_POST
 
 % save results
 Outname = fullfile(S.misc.save_folder,[S.misc.result_filename '.mat']);
 disp(['Saving results as: ' Outname])
 save(Outname,'w_opt','stats','setup','R','model_info');
+% >>> EXO_CL_PATCH (guardar estados des-escalados para usarlos como nominal)
+if exist('q_col_opt_unsc','var') && exist('qdot_col_opt_unsc','var')
+    save(Outname, 'q_col_opt_unsc', 'qdot_col_opt_unsc', '-append');
+end
+% <<< EXO_CL_PATCH
 
 
 end

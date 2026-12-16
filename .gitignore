@@ -54,3 +54,9 @@ F_*.exp
 F_*.cpp
 F_*.casadi
 F_*_IO.mat
+
+# exo_project
+exo_project/_por_revisar/
+*.bak_exo_cl
+!exo_project/results_by_week/**/*.png
+!exo_project/code/**/*.png

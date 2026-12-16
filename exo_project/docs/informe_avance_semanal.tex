@@ -1,0 +1,445 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,float,xcolor,tabularx,array}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\decimalpoint
+\setlist{itemsep=2pt,topsep=3pt}
+
+\graphicspath{{../results_by_week/week_07_ideal_torque_sweeps/}{../results_by_week/week_10_interface_2D/figuras/}{../results_by_week/week_11_timoshenko/}}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\definecolor{gris}{gray}{0.40}
+\definecolor{aviso}{RGB}{170,90,0}
+\newcommand{\fechas}[1]{{\color{gris}\small #1}\par\vspace{2pt}}
+\newcommand{\pendiente}[1]{\leavevmode{\color{aviso}\textbf{[Completar]} #1}}
+
+\titleformat{\section}{\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{}{0pt}{}
+
+\title{Exoesqueleto de tobillo en PredSim\\[4pt]
+\large Informe de avance semana a semana}
+\author{}
+\date{28 de septiembre -- 16 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\section{Resumen}
+
+El objetivo del proyecto es simular la marcha humana con un exoesqueleto de tobillo en
+PredSim (simulación predictiva por control óptimo) y estudiar cómo el exo cambia el costo
+metabólico. El trabajo avanzó en cuatro etapas:
+
+\begin{enumerate}
+\item \textbf{Puesta en marcha y modelo 2D} (semanas 1--3): instalación de PredSim, marcha
+base sin exo, primer exo agregado al modelo \code{gait1018} y réplica de las cargas de masa
+de Browning et~al.\ (2007).
+\item \textbf{Modelo 3D con exo y torque ideal} (semanas 6--7): paso al modelo
+\code{Falisse_et_al_2022} con los cuerpos del exo, perfil de torque de Zhang et~al.\ (2017),
+casos de control y barridos de pico, tiempo y rigidez/amortiguamiento.
+Con el exo activo el costo de transporte (COT) baja entre 9 y 16\,\% respecto del
+modelo sin torque.
+\item \textbf{Control en lazo cerrado y pasividad} (semana 8): corrección del torque según
+el estado del tobillo y restricción de que la interfaz no genere energía.
+\item \textbf{Interfaz exo--pierna (tejido blando)} (semanas 9--11): de un torque en la
+articulación a \emph{fuerzas} en el cuff. Modelo 2D cuasiestático, presentación del
+4 de diciembre y, finalmente, una interfaz tipo viga de Timoshenko integrada dentro de la
+optimización de PredSim, que reproduce el caso ideal cuando el exo está alineado y
+cuantifica las fuerzas parásitas cuando está desalineado.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Vista general por semana.}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Semana & Fechas & Trabajo principal\\
+\midrule
+1  & 28 sep -- 4 oct   & Instalación y configuración de PredSim\\
+2  & 5 -- 11 oct       & Marcha base sin exo (SO1); exo con esferas de contacto\\
+3  & 12 -- 18 oct      & Exo de Patrick en \code{gait1018}; réplica de Browning 2007\\
+4  & 19 -- 25 oct      & \pendiente{sin registros en el repositorio}\\
+5  & 26 oct -- 1 nov   & \pendiente{sin registros en el repositorio}\\
+6  & 2 -- 8 nov        & Modelo 3D \code{Falisse_et_al_2022_exo}; interfaz como resorte torsional; baselines\\
+7  & 9 -- 15 nov       & Homotopía, casos de control, barridos de $M_p$, tiempo de pico y $K$--$B$\\
+8  & 16 -- 22 nov      & Lazo cerrado y restricción de pasividad\\
+9  & 23 -- 29 nov      & Interfaz por fuerzas en PredSim (CuffTest); respuesta en frecuencia\\
+10 & 30 nov -- 6 dic   & Modelo 2D de la interfaz, simulaciones con desalineación, presentación\\
+11 & 7 -- 13 dic       & Interfaz Timoshenko dentro de PredSim; reporte técnico\\
+12 & 14 -- 16 dic      & En curso: documentación\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Nota sobre las fuentes.} Este informe se reconstruyó a partir del historial de
+\code{git} y de las fechas de los scripts, resultados y reportes del proyecto. Las semanas
+sin archivos fechados están marcadas como \pendiente{}.
+
+\noindent\textbf{Unidades.} COT = costo de transporte metabólico en J/(kg$\cdot$m), salvo
+que se indique otra unidad. $M_p$ = pico del torque del exo en N$\cdot$m/kg. Velocidad de
+marcha 1.25\,m/s en todas las simulaciones.
+
+\newpage
+%=====================================================================
+\section{Semana 1}
+\fechas{28 de septiembre -- 4 de octubre}
+\begin{itemize}
+\item Instalación de PredSim (copia del repositorio de KU Leuven del 25 de septiembre),
+CasADi, OpenSim y el solver lineal HSL (\code{ma57}).
+\item Revisión de la estructura del código: preprocesamiento del modelo, formulación del
+problema de control óptimo (\code{OCP/}) y dispositivos portátiles (\code{WearableDevices/},
+incluidos \code{ankleExoZhang2017} y \code{ankleExoNuckols2020}).
+\item Creación de la carpeta de trabajo \code{exo_project/}.
+\item \pendiente{agregar reuniones o lecturas de esta semana.}
+\end{itemize}
+
+%=====================================================================
+\section{Semana 2}
+\fechas{5 -- 11 de octubre}
+\begin{itemize}
+\item \textbf{SO1 -- marcha base sin exo} con el modelo 2D \code{gait1018}
+(6 de octubre). Es la referencia para todas las comparaciones posteriores.
+\item Modelo con masa e inercia del exo (\code{gait1018_exo}): esferas unidas con
+articulaciones fijas a la pantorrilla y al pie, con valores de prueba (1\,kg por esfera).
+\item Script único \code{run_condition.m} que corre las cuatro condiciones cambiando una
+variable: SO1 (sin torque), SO2 (con torque), SO3 (\code{gait1018_exo} sin torque) y
+SO4 (\code{gait1018_exo} con torque).
+\item Script para comparar ángulos articulares entre condiciones (\code{Joints_compare.m}).
+\item Se agregaron los modelos de D'Hondt et~al.\ (2024) de 3 y 4 segmentos de pie al
+proyecto.
+\end{itemize}
+
+%=====================================================================
+\section{Semana 3}
+\fechas{12 -- 18 de octubre}
+\subsection{Exo de Patrick en el modelo 2D}
+\begin{itemize}
+\item Scripts para agregar el exo a \code{gait1018} con su masa e inercia completas
+(\code{agregar_exo.m}, \code{agregar_exo_v2.m}, \code{agregar_exo_masa_inerciaFull.m}).
+\item Condición SO4: exo físico (masa) + torque asistivo de Zhang 2017.
+\item Comparación de cinemática articular baseline vs.\ exo de Patrick (gráficas en PDF/SVG).
+\end{itemize}
+\subsection{Réplica de Browning et~al.\ (2007): cargas de masa}
+\begin{itemize}
+\item \code{add_mass_load.py}: agrega masa como un cilindro hueco centrado en el centro de
+masa de cada segmento y calcula su inercia analíticamente; genera la malla para verificar
+visualmente.
+\item 10 condiciones como en el artículo: sin carga, pie 2/4\,kg, pierna 2/4\,kg,
+muslo 4/8\,kg (por pierna) y cintura 4/8/16\,kg.
+\item Corrida en lote de PredSim (\code{run_browning2007_batch.m}) y gráficas de cinemática por segmento
+cargado (pie, pierna, muslo, cintura).
+\end{itemize}
+
+%=====================================================================
+\section{Semanas 4 y 5}
+\fechas{19 de octubre -- 1 de noviembre}
+\pendiente{No hay archivos ni commits fechados en estas dos semanas. Describir aquí lo
+realizado (por ejemplo: análisis de los resultados de Browning, lecturas, preparación del
+modelo 3D, reuniones).}
+
+\newpage
+%=====================================================================
+\section{Semana 6}
+\fechas{2 -- 8 de noviembre}
+\subsection{Paso al modelo 3D}
+\begin{itemize}
+\item Modelo \code{Falisse_et_al_2022_exo}: modelo 3D de Falisse et~al.\ (2022) con los
+cuerpos del exo soldados a la tibia y al calcáneo (\code{exo_shank} 2.69\,kg y
+\code{exo_foot} 0.31\,kg por pierna; masa total del modelo 67.99\,kg).
+\end{itemize}
+\subsection{Primera interfaz: resorte torsional}
+\begin{itemize}
+\item \code{ankleExoRotSpring.m}: la interfaz de tejido blando se modela como un resorte y
+amortiguador torsional entre el módulo del exo y el tobillo. Limitación: PredSim sólo
+acepta momentos numéricos por punto de malla, así que el ángulo del tobillo se toma de una
+corrida de referencia (acoplamiento en un sentido).
+\item \code{ankleExoSoftTissue.m} y scripts de barrido de rigidez ($K$) y de la matriz
+$K$--$B$ (\code{run_sweep_K.m}, \code{run_matrix_KB.m}), con gráficas en MATLAB y Python.
+\end{itemize}
+\subsection{Baselines}
+Tres corridas de referencia con el modelo 3D (6 de noviembre), primera versión del perfil
+($M_p=0.34$\,N$\cdot$m/kg):
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Caso & Costo [J/m] & Reducción vs.\ sin exo\\
+\midrule
+Sin exo & 261.6 & ---\\
+Exo apagado (sólo masa) & 273.2 & $-4.4$\,\% (más caro)\\
+Exo encendido (Zhang) & 255.9 & $+2.2$\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Semana 7}
+\fechas{9 -- 15 de noviembre}
+\subsection{Convergencia y casos de control}
+\begin{itemize}
+\item \textbf{Homotopía}: el torque se sube por pasos ($M_p=0.15 \rightarrow 0.35 \rightarrow
+0.55$), usando cada solución como punto de partida de la siguiente. Las tres convergieron.
+Baseline con exo actualizado a $M_p=0.55$, pico al 49.5\,\% de la zancada.
+\item Revisión de las fuerzas de reacción del suelo (\code{revisar_grf.py}).
+\item \textbf{Casos de control} para separar el efecto de la masa y del torque:
+\end{itemize}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Caso & COT & Cambio vs.\ baseline guardado\\
+\midrule
+Modelo base, sin exo & 4.199 & $-0.5$\,\%\\
+Modelo con exo, sin torque & 4.091 & $-3.1$\,\%\\
+Modelo base, con torque del exo & 3.944 & $-6.5$\,\%\\
+Modelo con exo, $M_p=0.85$ & 3.542 & $-16.1$\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Barridos del perfil de torque (sin tejido blando)}
+\begin{itemize}
+\item \textbf{Pico del torque} ($M_p$, continuación desde la solución anterior):
+\end{itemize}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{cccc}
+\toprule
+$M_p$ [N$\cdot$m/kg] & Pico [N$\cdot$m] & COT & Reducción\\
+\midrule
+0.40 & 27.2 & 3.855 & 8.6\,\%\\
+0.55 & 37.4 & 3.736 & 11.5\,\%\\
+0.70 & 47.6 & 3.646 & 13.6\,\%\\
+0.85 & 57.8 & 3.542 & 16.1\,\%\\
+1.00 & 68.0 & 3.529 & 16.4\,\%\\
+1.15 & 78.2 & 5.321 & $-26.1$\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+\item La reducción crece hasta $M_p\approx 1.0$ y se satura; con $M_p=1.15$ la marcha
+empeora claramente (COT $+26$\,\%).
+\item \textbf{Tiempo del pico} (47.5--54.5\,\% de la zancada, $M_p=0.55$): mejor resultado
+al 52\,\% (11.6\,\%); la sensibilidad es baja (9.9--11.6\,\%).
+\item \textbf{Matriz $K$--$B$ en lazo abierto} (9 combinaciones,
+$K\in\{30,150,2000\}$, $B\in\{1,5,20\}$): reducción entre 2.9\,\% ($K=30$, $B=20$) y
+11.6\,\% ($K=2000$, $B=1$). Una interfaz más rígida y con menos amortiguamiento entrega
+más beneficio.
+\item Perfiles de torque propios (\code{ankleExoCustom.m}, \code{ankleExoZhang2017_shift.m}).
+\item Cuatro reportes en PDF (controles, parámetros, barrido, continuación) y un reporte
+completo de resultados.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{fig1_COT}
+\caption{Costo de transporte de los casos de la semana 7.}
+\end{figure}
+
+%=====================================================================
+\section{Semana 8}
+\fechas{16 -- 22 de noviembre}
+\subsection{Control en lazo cerrado}
+\begin{itemize}
+\item \code{patch_predsim_exo_cl.m}: modifica \code{OCP_formulation.m} para agregar una
+corrección al torque prescrito según el estado del tobillo,
+$\Delta\tau = -k(\theta-\theta_\text{nom}) - b(\omega-\omega_\text{nom})$.
+Con $k=b=0$ se recupera exactamente la corrida base.
+\item Lote de 9 combinaciones $k$--$b$: en 8 de 9 el lazo cerrado da un COT menor que el lazo
+abierto, entre $-5.6$\,\% y $-26.7$\,\%; sólo $K=30$, $B=1$ queda $+0.7$\,\%.
+Las reducciones grandes se deben a que el torque corregido entrega trabajo extra al tobillo,
+lo que motivó la siguiente restricción.
+\end{itemize}
+\subsection{Restricción de pasividad}
+\begin{itemize}
+\item Modelo con dispositivo + componente humana, con la condición de que el trabajo neto del
+par resorte--amortiguador sea $\le 0$ (la interfaz no puede inyectar energía).
+\item Dos condiciones (humano 3$\times$ y 5$\times$ la rigidez del dispositivo), ambas
+convergidas: COT $\approx 3.68$, $-2.5$\,\% vs.\ lazo abierto y $-12.7$\,\% vs.\ baseline.
+\item Reportes: lazo cerrado vs.\ abierto, componentes del torque, pasividad vs.\ baselines.
+\end{itemize}
+
+%=====================================================================
+\section{Semana 9}
+\fechas{23 -- 29 de noviembre}
+\subsection{Primer intento de interfaz por fuerzas dentro de PredSim}
+\begin{itemize}
+\item \code{add_exo_ankle_hinge.m}: crea el modelo \code{Falisse_et_al_2022_exo_hinge},
+donde la barra del exo se une a la pierna \emph{sólo} a través del cuff.
+\item \code{exoCuffSpringDamper.m}: nuevo dispositivo en \code{WearableDevices/} que aplica
+la fuerza del cuff (resorte--amortiguador) sobre los cuerpos. Se corrigió un error en
+\code{Orthosis.m} (las velocidades de los puntos devolvían posiciones).
+\item Guess inicial con exo (\code{make_IG_with_exo.m}).
+\item Resultado (\emph{CuffTest}): la optimización se detuvo por número máximo de
+iteraciones; quedó sin resolver.
+\end{itemize}
+\subsection{Respuesta dinámica de la interfaz}
+\begin{itemize}
+\item \code{exo_shank_resorte_amortiguador.m}: con un exo con inercia unido a la pierna por un
+resorte--amortiguador, se comparó el torque transmitido con la pierna quieta, en movimiento
+senoidal y con armónicos agregados (respuesta en frecuencia para $K=150$, $B=1$).
+\end{itemize}
+
+%=====================================================================
+\section{Semana 10}
+\fechas{30 de noviembre -- 6 de diciembre}
+\subsection{Modelo 2D de la interfaz}
+\begin{itemize}
+\item Pasa de \emph{torque ideal en la articulación} a \emph{fuerzas en el cuff}: fuerza
+normal $F_n$ (presión) y de corte $F_t$ (arrastre), con desalineación entre la bisagra del exo
+y el tobillo y rigidez/amortiguamiento del tejido. Equilibrio cuasiestático del exo en todo el
+ciclo.
+\item Validado: alineado, el humano recibe exactamente el torque del motor; con
+amortiguamiento se cumple el balance de energía.
+\item Casos: fuerzas parásitas con torque cero, torque efectivo con desalineación (difiere
+hasta $\pm$8\,N$\cdot$m), exo pasivo con interfaz blanda ($-25$\,\% de torque con la
+rigidez $\times 0.25$), disipación, mapas rigidez--desalineación.
+\item Modelo sustituto (polinomio de grado 4) para usar dentro de CasADi: $R^2\approx0.997$.
+\item Modelo OpenSim con 3 grados de libertad de interfaz por pierna
+(\code{crear_modelo_interfaz.py}).
+\end{itemize}
+\subsection{Simulaciones en PredSim con el torque corregido}
+Acoplamiento en un sentido: se toma una marcha simulada, se calcula el cuff y se le pasa a
+PredSim el torque que realmente llega al tobillo.
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Caso & COT & Pico exo [N$\cdot$m] & $F_n$ pico [N] & $F_t$ pico [N]\\
+\midrule
+Sin exo & 4.220 & 0 & -- & --\\
+Exo apagado (sólo masa) & 4.017 & 0 & -- & --\\
+Exo ideal & 3.763 & 36.6 & 121.6 & 0.6\\
+Interfaz, $dx=0$ & 3.832 & 36.6 & 124.2 & 0.6\\
+Interfaz, $dx=2$\,cm & 3.827 & 36.4 & 123.7 & 45.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+\item 2\,cm de desalineación casi no cambian el costo metabólico, pero generan 45\,N de
+fuerza de arrastre sobre la pierna. Con 5\,cm: error de torque del 15.6\,\% y 113\,N de corte.
+\item Análisis para la reunión: los parámetros de rigidez de Gil tienen unidades ambiguas
+(cambian el resultado en órdenes de magnitud); la hipótesis cuasiestática vale si la rigidez
+normal supera $\approx 20$\,kN/m.
+\item \textbf{Presentación del 4 de diciembre} (\code{presentacion_interfaz.pdf}).
+Decisión planteada: integrar el tejido dentro de PredSim y con qué rigidez.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{comp_1_costo_metabolico.png}
+\caption{Costo metabólico de los casos de la semana 10.}
+\end{figure}
+
+%=====================================================================
+\section{Semana 11}
+\fechas{7 -- 13 de diciembre}
+\subsection{Interfaz tipo viga de Timoshenko dentro de PredSim}
+\begin{itemize}
+\item El motor actúa entre las dos piezas del exo; la persona recibe cargas sólo por el cuff
+(tejido blando modelado como viga de Timoshenko corotacional) y por la placa del pie.
+Esto permite estudiar la desalineación $(dx,dy)$ con \emph{acoplamiento completo}: la marcha
+sí ``siente'' las fuerzas del cuff.
+\item El equilibrio del exo se resuelve con un método de Newton de pasos fijos, como función
+CasADi derivable dentro de la optimización (\code{timoshenkoInterface.m},
+\code{buildExoInterfaceFunction.m}, \code{ankleExoTimoshenko.m}).
+\item \textbf{Verificación}: 9 de 9 pruebas aprobadas (acción--reacción, trabajo virtual,
+equilibrio, disipación, convergencia).
+\item Dos optimizaciones, ambas con \emph{Optimal Solution Found} (50 y 60\,min).
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{llcc}
+\toprule
+& Caso & COT & $\Delta$COT vs.\ SO2\\
+\midrule
+A & Sin exo & 4.220 & $+12.1$\,\%\\
+B & Exo pasivo (sólo masa) & 4.017 & $+6.7$\,\%\\
+C & SO2: exo + torque ideal & 3.763 & ---\\
+D & Timoshenko alineado & 3.761 & $-0.07$\,\%\\
+E & Timoshenko desalineado ($dx=20$, $dy=10$\,mm) & 3.745 & $-0.49$\,\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{itemize}
+\item \textbf{Alineado reproduce SO2}: el torque que llega a la persona es el del motor
+(error $<10^{-13}$\,N$\cdot$m).
+\item \textbf{Desalineado}: el tobillo recibe hasta 2.1\,N$\cdot$m más que el motor y la
+fuerza de corte en el cuff se triplica (6.6\,$\rightarrow$\,19.8\,N), incluso con el motor
+apagado durante el balanceo. La pequeña baja de COT no significa que desalinear sea mejor:
+el modelo metabólico no penaliza presión ni corte en la piel.
+\item Reporte técnico \code{reporte_Timoshenko_vs_SO2.pdf}; commit del 11 de diciembre.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{DCL_exo_tobillo.png}
+\caption{Diagrama de cuerpo libre de la interfaz exo--pierna (semana 11).}
+\end{figure}
+
+%=====================================================================
+\section{Semana 12 (en curso)}
+\fechas{14 -- 16 de diciembre}
+\begin{itemize}
+\item Documentación del proyecto (este informe).
+\item \pendiente{agregar otras tareas de esta semana.}
+\end{itemize}
+
+%=====================================================================
+\section{Pendientes y próximos pasos}
+\begin{itemize}
+\item \textbf{Peso del exo por el tejido}: en el modelo de interfaz, el peso del exo
+(26\,N por pierna) todavía no pasa por el cuff.
+\item \textbf{Compresión del tejido}: llega al 40\,\%, fuera del rango lineal; revisar
+parámetros o usar un modelo no lineal.
+\item \textbf{Parámetros del tejido}: los valores actuales son ilustrativos; reemplazar con
+valores medidos o de la literatura (Serrancolí et~al.\ 2019, Gil) con unidades confirmadas.
+\item \textbf{Geometría real}: medir la posición de la bisagra y del cuff en el CAD del exo.
+\item \textbf{Baselines}: el exo pasivo (6\,kg más) da un COT 4.8\,\% menor que sin exo, lo
+cual no es esperable. Revisar si los modelos difieren en algo más que los cuerpos del exo.
+\item Barridos de desalineación y rigidez con el modelo Timoshenko acoplado.
+\end{itemize}
+
+%=====================================================================
+\section{Organización de los archivos}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Carpeta (en \code{exo_project/}) & Contenido\\
+\midrule
+\code{docs/} & Este informe\\
+\code{code/01_gait1018_2D/} & Semanas 1--3: SO1--SO4 y exo de Patrick en el modelo 2D\\
+\code{code/02_browning2007_loads/} & Semana 3: cargas de Browning et al.\ (2007)\\
+\code{code/03_ideal_torque_3D/} & Semanas 6--7: baselines, homotopía, barridos\\
+\code{code/04_spring_damper_interface/} & Semanas 6--7: interfaz resorte--amortiguador, matriz $K$--$B$\\
+\code{code/05_closed_loop_passivity/} & Semana 8\\
+\code{code/06_cuff_forces/} & Semana 9\\
+\code{code/07_interface_2D/} & Semana 10\\
+\code{code/08_timoshenko_interface/} & Semana 11\\
+\code{results_by_week/} & PDFs, tablas y figuras de cada semana\\
+\code{PredSimResults/} & Resultados completos de las simulaciones (\code{.mat}, \code{.mot})\\
+\code{Subjects/} & Modelos OpenSim\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Cada carpeta de \code{code/} tiene un \code{README.md} con una línea por archivo
+que explica qué hace.
+
+\end{document}

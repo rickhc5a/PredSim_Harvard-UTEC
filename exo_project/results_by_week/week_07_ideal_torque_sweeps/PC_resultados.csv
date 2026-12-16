@@ -1,0 +1,6 @@
+caso,pico_Nm,COT,reduccion_vs_sin_torque_pct,tib_ant_act,solver
+ctrl0_base_noExo,0,4.19940871414117,NaN,0.281978629211423,Solve_Succeeded
+ctrl1_exoModel_noExo,0,4.09067438262989,NaN,0.302535617862008,Solve_Succeeded
+PC_base_half,21.08,3.99503215578393,4.86679369095514,0.277669823292245,Solve_Succeeded
+PC_base_full,42.16,3.86391240870637,7.98913200101348,0.309522676154612,Solve_Succeeded
+PC_exoModel,42.16,3.69893405726729,9.57642404944384,0.290347146334224,Solve_Succeeded

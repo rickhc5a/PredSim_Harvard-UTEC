@@ -1,0 +1,108 @@
+# Reorganizacion 2026-12-16 10:21  (origen -> destino)
+Subjects/gait1018/agregar_exo.m -> codigo/01_modelo_2D_gait1018/agregar_exo.m
+Subjects/gait1018/agregar_exo_v2.m -> codigo/01_modelo_2D_gait1018/agregar_exo_v2.m
+Subjects/gait1018/agregar_exo_masa_inerciaFull.m -> codigo/01_modelo_2D_gait1018/agregar_exo_masa_inerciaFull.m
+Subjects/gait1018/untitled.m -> codigo/01_modelo_2D_gait1018/crear_gait1018_exo.m
+Plug&Play/run_baselines.m -> codigo/02_exo_torque_ideal/run_baselines.m
+Plug&Play/homotopy.m -> codigo/02_exo_torque_ideal/homotopy.m
+Plug&Play/run_exo_direct.m -> codigo/02_exo_torque_ideal/run_exo_direct.m
+Plug&Play/run_exo_controls.m -> codigo/02_exo_torque_ideal/run_exo_controls.m
+Plug&Play/run_exo_PC.m -> codigo/02_exo_torque_ideal/run_exo_PC.m
+Plug&Play/run_exo_sweep.m -> codigo/02_exo_torque_ideal/run_exo_sweep.m
+Plug&Play/run_exo_continue.m -> codigo/02_exo_torque_ideal/run_exo_continue.m
+Plug&Play/ankleExoZhang2017_shift.m -> codigo/02_exo_torque_ideal/ankleExoZhang2017_shift.m
+Plots/revisar_grf.py -> codigo/02_exo_torque_ideal/revisar_grf.py
+Plots/plot_baseline.py -> codigo/02_exo_torque_ideal/plot_baselines.py
+Plots/plot_master.py -> codigo/02_exo_torque_ideal/plot_master.py
+Plots/figuras_master.m -> codigo/02_exo_torque_ideal/figuras_master.m
+Plug&Play/ankleExoRotSpring.m -> codigo/03_interfaz_resorte_KB/ankleExoRotSpring.m
+Plug&Play/ankleExoSoftTissue.m -> codigo/03_interfaz_resorte_KB/ankleExoSoftTissue.m
+Plug&Play/check_exo_function.m -> codigo/03_interfaz_resorte_KB/check_exo_function.m
+Plug&Play/run_rot_spring_simple.m -> codigo/03_interfaz_resorte_KB/run_rot_spring_simple.m
+Plug&Play/run_rot_spring_sweep.m -> codigo/03_interfaz_resorte_KB/run_rot_spring_sweep.m
+Plug&Play/run_single_K.m -> codigo/03_interfaz_resorte_KB/run_single_K.m
+Plug&Play/run_sweep_K.m -> codigo/03_interfaz_resorte_KB/run_sweep_K.m
+Plug&Play/run_matrix_KB.m -> codigo/03_interfaz_resorte_KB/run_matrix_KB.m
+Plug&Play/run_noexo_and_K.m -> codigo/03_interfaz_resorte_KB/run_noexo_and_K.m
+Plug&Play/plot_compare.m -> codigo/03_interfaz_resorte_KB/plot_compare.m
+Plug&Play/ankleExoCustom.m -> codigo/03_interfaz_resorte_KB/ankleExoCustom.m
+Plug&Play/run_varios_torques.m -> codigo/03_interfaz_resorte_KB/run_varios_torques.m
+Plug&Play/perfiles_torque.m -> codigo/03_interfaz_resorte_KB/generar_perfiles_torque_KB.m
+Plug&Play/Zhang2017_KB_results.csv -> codigo/03_interfaz_resorte_KB/Zhang2017_KB_results.csv
+Plug&Play/Zhang2017_KB_comparison.mat -> codigo/03_interfaz_resorte_KB/Zhang2017_KB_comparison.mat
+Plots/plot_resultados.m -> codigo/03_interfaz_resorte_KB/plot_resultados.m
+Plots/plot_matrixKB.m -> codigo/03_interfaz_resorte_KB/plot_matrixKB.m
+Plots/plot_matrixKB_new.m -> codigo/03_interfaz_resorte_KB/plot_matrixKB_new.m
+Plots/plot_matrixKB_new.py -> codigo/03_interfaz_resorte_KB/plot_matrixKB_new.py
+Plots/plot_sweepK.m -> codigo/03_interfaz_resorte_KB/plot_sweepK.m
+Plots/plot_sweepK.py -> codigo/03_interfaz_resorte_KB/plot_sweepK.py
+Plug&Play/patch_predsim_exo_cl.m -> codigo/04_lazo_cerrado_pasividad/patch_predsim_exo_cl.m
+Plug&Play/run_exo_cl_batch.m -> codigo/04_lazo_cerrado_pasividad/run_exo_cl_batch.m
+Plug&Play/run_exo_cl_cond1.m -> codigo/04_lazo_cerrado_pasividad/run_exo_cl_cond1.m
+Plug&Play/run_exo_cl_pasividad.m -> codigo/04_lazo_cerrado_pasividad/run_exo_cl_pasividad.m
+Plots/plot_exo_cl_vs_ol.m -> codigo/04_lazo_cerrado_pasividad/plot_exo_cl_vs_ol.m
+Plots/plot_exo_report.m -> codigo/04_lazo_cerrado_pasividad/plot_exo_report.m
+Plots/plot_torque_components.m -> codigo/04_lazo_cerrado_pasividad/plot_torque_components.m
+Plots/plot_pasividad_report.m -> codigo/04_lazo_cerrado_pasividad/plot_pasividad_report.m
+Plug&Play/add_exo_ankle_hinge.m -> codigo/05_cuff_fuerzas/add_exo_ankle_hinge.m
+Plug&Play/make_IG_with_exo.m -> codigo/05_cuff_fuerzas/make_IG_with_exo.m
+Plug&Play/run_exo_cuff_test.m -> codigo/05_cuff_fuerzas/run_exo_cuff_test.m
+Plug&Play/exo_shank_resorte_amortiguador.m -> codigo/05_cuff_fuerzas/exo_shank_resorte_amortiguador.m
+Plug&Play/plots -> codigo/05_cuff_fuerzas/plots
+exo_interfaz -> codigo/06_interfaz_2D
+soft_tissues_fea/BV-225-2901049-11_12_2026 17_17_38.pdf -> _por_revisar/BV-225-2901049-11_12_2026 17_17_38.pdf
+soft_tissues_fea -> codigo/07_interfaz_timoshenko
+Plug&Play/run_SO2_timoshenko.m -> codigo/07_interfaz_timoshenko/run_SO2_timoshenko.m
+Plug&Play/compare_SO2_timoshenko.m -> codigo/07_interfaz_timoshenko/compare_SO2_timoshenko.m
+Plug&Play/reporte_SO2_timoshenko.m -> codigo/07_interfaz_timoshenko/reporte_SO2_timoshenko.m
+Plug&Play/figuras_horizontal.m -> codigo/07_interfaz_timoshenko/figuras_horizontal.m
+Plug&Play/run_exo_cuff_test (1).m -> codigo/_archivo/run_exo_cuff_test_v1.m
+Plug&Play/run_exo_cuff_test (2).m -> codigo/_archivo/run_exo_cuff_test_v2a.m
+Plug&Play/run_exo_cuff_test_3.m -> codigo/_archivo/run_exo_cuff_test_v2b.m
+Plots/plot_baselines.py -> codigo/_archivo/plot_baselines_v0.py
+ankleExoZhang2017_shift.m -> codigo/_archivo/borrador_ankleExoCustom.m
+ankleExoZhang2017_shift.txt -> codigo/_archivo/ankleExoZhang2017_shift_v0.txt
+Plug&Play/soft_tissue.m -> (borrado: identico a generar_perfiles_torque_KB.m)
+Plug&Play/generar_perfiles_torque_señal.m -> (borrado: identico a generar_perfiles_torque_KB.m)
+Plug&Play/opensim.log -> (borrado: log de OpenSim)
+Plug&Play/.idea -> (borrado: configuracion del IDE)
+Results/CuffTest -> PredSimResults/cuff_test
+resultados_por_semana/ -> (nuevo: copias)
+documentacion/reporte_semanal.* -> documentacion/informe_avance_semanal.*
+
+# Reorganization 2 - 2026-12-16 17:04  (English names; old -> new)
+codigo -> code
+documentacion -> docs
+docs/MOVIMIENTOS.txt -> docs/reorganization_log.txt
+resultados_por_semana -> results_by_week
+code/descripciones.py -> code/describe_files.py
+code/_archivo -> code/_archive
+code/07_interfaz_timoshenko -> code/08_timoshenko_interface
+code/06_interfaz_2D -> code/07_interface_2D
+code/05_cuff_fuerzas -> code/06_cuff_forces
+code/04_lazo_cerrado_pasividad -> code/05_closed_loop_passivity
+code/03_interfaz_resorte_KB -> code/04_spring_damper_interface
+code/02_exo_torque_ideal -> code/03_ideal_torque_3D
+code/01_modelo_2D_gait1018 -> code/01_gait1018_2D
+results_by_week/semana_03_exo_patrick_y_browning -> results_by_week/week_03_patrick_exo_browning
+results_by_week/semana_07_torque_ideal_barridos -> results_by_week/week_07_ideal_torque_sweeps
+results_by_week/semana_08_lazo_cerrado_pasividad -> results_by_week/week_08_closed_loop_passivity
+results_by_week/semana_09_cuff_fuerzas -> results_by_week/week_09_cuff_forces
+results_by_week/semana_10_interfaz_2D -> results_by_week/week_10_interface_2D
+results_by_week/semana_11_timoshenko -> results_by_week/week_11_timoshenko
+Plug&Play/SO1_noexo.m -> code/01_gait1018_2D/SO1_noexo.m  (restored from git HEAD)
+Plug&Play/S03_test_simple_spheres.m -> code/01_gait1018_2D/run_condition.m  (restored from git HEAD)
+Plug&Play/Exo_patrick_added.m -> code/01_gait1018_2D/run_exo_patrick.m  (restored from git HEAD)
+Plug&Play/batch.m -> code/01_gait1018_2D/run_exo_patrick_batch.m  (restored from git HEAD)
+Plots/Joints_compare.m -> code/01_gait1018_2D/Joints_compare.m  (restored from git HEAD)
+Plots/Joints_patrick_compare.m -> code/01_gait1018_2D/Joints_patrick_compare.m  (restored from git HEAD)
+Plots/plotingPatrickVbaseLine.py -> code/01_gait1018_2D/plot_patrick_vs_baseline.py  (restored from git HEAD)
+Plots/JointAlllBaseLineVpatrick.py -> code/01_gait1018_2D/plot_all_joints_patrick_vs_baseline.py  (restored from git HEAD)
+Plots/plot_Batch.py -> code/01_gait1018_2D/plot_all_joints_batch.py  (restored from git HEAD)
+Plug&Play/add_mass_load.py -> code/02_browning2007_loads/add_mass_load.py  (restored from git HEAD)
+Plug&Play/make_all_conditions.py -> code/02_browning2007_loads/make_all_conditions.py  (restored from git HEAD)
+Plug&Play/check_model.py -> code/02_browning2007_loads/check_model.py  (restored from git HEAD)
+Plug&Play/Sebastian.m -> code/02_browning2007_loads/run_browning2007_batch.m  (restored from git HEAD)
+Plots/Joints_All_Browning2007.py -> code/02_browning2007_loads/plot_joints_browning2007.py  (restored from git HEAD)
+Plug&Play/SO2_ideal_exo.m -> code/_archive/SO2_ideal_exo_predsim_example.m  (restored from git HEAD)
+Plots/Joints_Baseline_vs_ExoPatrick.svg -> results_by_week/week_03_patrick_exo_browning/Joints_Baseline_vs_ExoPatrick.svg  (restored from git HEAD)

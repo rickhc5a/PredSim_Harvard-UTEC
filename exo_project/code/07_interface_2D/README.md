@@ -31,8 +31,10 @@
 | `predsim/figuras_comparativas.m` | Figures and table: no exo / exo off / ideal exo / exo with interface. |
 | `predsim/analisis_reunion.m` | Meeting analysis: Gil parameters, quasi-static validity, dx sweep. |
 
-Folders: `figuras/` and `figuras_predsim/` (outputs), `presentacion/` (December 4 slides),
-`modelo_osim/` (model with interface DOFs), `predsim/` (PredSim runs with the cuff-corrected torque).
+Folders: `modelo_osim/` (model with interface DOFs), `predsim/` (PredSim runs with the cuff-corrected torque).
+
+Outputs go to `results_by_week/week_10_interface_2D/`: `figuras_modelo_2D/` (scripts in this folder; change
+`fig_dir` before running to write elsewhere), `figuras/` (scripts in `predsim/`) and `presentacion/` (December 4 slides).
 
 ## How to run
 
@@ -78,3 +80,17 @@ ankle work + dissipated work (validated).
 - **D. Passive exo (spring):** interface compliance **reduces the delivered torque and work** (−25 % with k×0.25).
 - **E. Damping:** part of the motor work is dissipated in the tissue.
 - **F. Surrogate:** degree-4 polynomial, R² ≈ 0.997 on points outside the grid.
+
+**Note for the metabolic hypothesis:** with ideal torque control, a massless exo and an aligned hinge, the human
+receives exactly τ even with a soft interface; the motor pays for the compliance, not the human. The human is
+affected through (1) misalignment, (2) exo mass on a soft interface (dynamics) and (3) angle-dependent control
+(spring/position). The model must include at least one of these for "the interface raises metabolic cost" to be testable.
+
+## Assumptions and open items
+
+- **Hinge:** uses the common origin of the STL files (dx ≈ 4.5 cm, dz ≈ 4.1 cm), which may only be the CAD origin. **Measure with `ver_geometria_stl.m`.**
+- **Cuff:** Lc = 30 cm assumed. **Measure.**
+- **k, b:** placeholders. **Replace** with Serrancolí et al. 2019 or other literature values.
+- Massless exo shank (quasi-static); footplate rigid to the foot; no friction or permanent strap slip.
+- 2D in the sagittal plane of the tibia: the model's `ankle_angle_r` axis is tilted ~11.8° from the exo's mediolateral axis (cos ≈ 0.98); out-of-plane effects are left for a 3D extension.
+- Quasi-static surrogate: with b > 0, θ̇ must be added as an input.

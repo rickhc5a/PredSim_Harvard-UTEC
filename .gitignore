@@ -59,4 +59,11 @@ F_*_IO.mat
 exo_project/_por_revisar/
 *.bak_exo_cl
 !exo_project/results_by_week/**/*.png
-!exo_project/code/**/*.png
+exo_project/results_by_week/**/tmp_casos/
+exo_project/**/*.aux
+exo_project/**/*.out
+exo_project/**/*.toc
+exo_project/**/*.nav
+exo_project/**/*.snm
+exo_project/**/*.synctex.gz
+__pycache__/

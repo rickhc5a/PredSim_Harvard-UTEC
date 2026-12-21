@@ -106,3 +106,24 @@ Plug&Play/Sebastian.m -> code/02_browning2007_loads/run_browning2007_batch.m  (r
 Plots/Joints_All_Browning2007.py -> code/02_browning2007_loads/plot_joints_browning2007.py  (restored from git HEAD)
 Plug&Play/SO2_ideal_exo.m -> code/_archive/SO2_ideal_exo_predsim_example.m  (restored from git HEAD)
 Plots/Joints_Baseline_vs_ExoPatrick.svg -> results_by_week/week_03_patrick_exo_browning/Joints_Baseline_vs_ExoPatrick.svg  (restored from git HEAD)
+
+# Reorganization 3 - 2026-12-21  (fixes; old -> new)
+Rule: code/ = only code, results_by_week/ = figures and reports (only copy in git), PredSimResults/ = raw output.
+Subjects/gait1018_exo/ -> (restored from git c6a5537^: deleted by mistake in reorganization 2; scripts of weeks 1-3 need it)
+Subjects/gait1018_pesas_2007/ -> (restored from git c6a5537^: the 10 Browning 2007 models; run_browning2007_batch.m needs them)
+Subjects/gait1018_pesas_2007/gait1018_shank4.osim -> (not restored: old stray copy, differs from gait1018_shank4/gait1018_shank4.osim)
+C:\PredSim\PredSimResults\gait1018\gait1018_v1.* -> PredSimResults/gait1018/  (copy: SO1 baseline used as initial guess by weeks 1-3)
+code/01_gait1018_2D/crear_gait1018_exo.m -> fixed syntax error on line 8 ("endco" -> "end"); the script could not run
+code/02_browning2007_loads/plot_joints_browning2007.py -> raw docstring (invalid escape "\<")
+code/03_ideal_torque_3D/revisar_grf.py -> example path exo_on -> baselines\with_exo_on
+code/06_cuff_forces/plots/* -> results_by_week/week_09_cuff_forces/  (script now writes there)
+code/07_interface_2D/figuras/* -> results_by_week/week_10_interface_2D/figuras_modelo_2D/  (scripts use fig_dir)
+code/07_interface_2D/figuras_predsim/* -> results_by_week/week_10_interface_2D/figuras/  (scripts now write there)
+code/07_interface_2D/presentacion/ -> results_by_week/week_10_interface_2D/presentacion/  (graphicspath ../figuras/)
+results_by_week/week_10_interface_2D/{presentacion_interfaz.pdf, reunion_numeros.txt, tabla_comparativa.txt} -> (removed: duplicates)
+code/08_timoshenko_interface/DCL_exo_tobillo.svg -> results_by_week/week_11_timoshenko/
+code/08_timoshenko_interface/DCL_exo_tobillo.png -> (removed: duplicate)
+PredSimResults/timoshenko_SO2/reporte/reporte_Timoshenko_vs_SO2.tex -> results_by_week/week_11_timoshenko/
+PredSimResults/timoshenko_SO2/reporte/{*.pdf, *.png} -> (removed: duplicates of results_by_week/week_11_timoshenko/)
+Subjects/README.md -> rewritten: table of models
+docs/informe_avance_semanal.* -> week 4: mass variants of gait1018 compiled on Oct 21 and 23 (evidence in PredSim/Subjects)

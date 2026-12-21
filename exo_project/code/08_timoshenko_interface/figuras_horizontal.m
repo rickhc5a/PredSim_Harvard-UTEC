@@ -3,7 +3,7 @@
 %   1. Diagrama de cuerpo libre simplificado
 %   2. Fuerzas en el tejido (resorte-amortiguador) - casos D y E
 %   3. Cinematica de cadera, rodilla y tobillo - 5 casos
-% Salida: exo_project\PredSimResults\timoshenko_SO2\reporte\figuras_horizontal.pdf
+% Salida: exo_project\results_by_week\week_11_timoshenko\figuras_horizontal.pdf
 
 addpath('C:\PredSim\exo_project\code\08_timoshenko_interface');
 root = 'C:\PredSim\exo_project\PredSimResults';
@@ -17,7 +17,7 @@ leg  = {'A: sin exo','B: exo pasivo (solo masa)','C: SO2 (masa + torque ideal)',
         'D: Timoshenko alineado','E: Timoshenko desalineado (dx=20, dy=10 mm)'};
 col  = [0.55 0.55 0.55; 0.47 0.67 0.19; 0 0 0; 0 0.45 0.74; 0.85 0.33 0.1];
 lsty = {':','-.','-','-','-'};
-pdf  = fullfile(root,'timoshenko_SO2','reporte','figuras_horizontal.pdf');
+pdf  = 'C:\PredSim\exo_project\results_by_week\week_11_timoshenko\figuras_horizontal.pdf';
 if isfile(pdf), delete(pdf); end
 A4h = [0 0 29.7 21];
 

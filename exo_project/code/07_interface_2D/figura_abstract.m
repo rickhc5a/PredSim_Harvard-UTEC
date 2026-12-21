@@ -3,7 +3,8 @@
 % Usa las mismas variables que main_casos: fuente / opciones_carga.
 if ~exist('fuente', 'var'), fuente = 'demo'; end
 if ~exist('opciones_carga', 'var'), opciones_carga = {}; end
-if ~exist('figuras', 'dir'), mkdir('figuras'); end
+if ~exist('fig_dir', 'var'), fig_dir = 'C:\PredSim\exo_project\results_by_week\week_10_interface_2D\figuras_modelo_2D'; end
+if ~exist(fig_dir, 'dir'), mkdir(fig_dir); end
 P0 = params_interfaz();
 D  = cargar_trayectorias(fuente, opciones_carga{:});
 s  = linspace(0, 100, numel(D.t))';
@@ -53,4 +54,4 @@ legend(etq, 'Location', 'southwest', 'FontSize', 11);
 title('B   Parasitic shear with zero motor torque', 'FontSize', 13);
 set(gca, 'FontSize', 11);
 
-print(fig, fullfile('figuras', 'Fig1_abstract.png'), '-dpng', '-r300');
+print(fig, fullfile(fig_dir, 'Fig1_abstract.png'), '-dpng', '-r300');

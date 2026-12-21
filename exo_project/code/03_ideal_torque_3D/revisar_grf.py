@@ -11,7 +11,7 @@ import os
 FILE_PATH = r"C:\PredSim\exo_project\PredSimResults\test_sebastian_k\baselines\without_exo\Falisse_et_al_2022_v1.mot"
 
 # Cuando quieras probar el Exo ON, solo cambia la ruta aquí arriba, por ejemplo:
-# FILE_PATH = r"C:\PredSim\exo_project\PredSimResults\test_sebastian_k\exo_on\Falisse_et_al_2022_v1.mot"
+# FILE_PATH = r"C:\PredSim\exo_project\PredSimResults\test_sebastian_k\baselines\with_exo_on\Falisse_et_al_2022_exo_v1.mot"
 
 def load_predsim_data(filepath):
     """Lee archivos .mot o .sto de OpenSim/PredSim saltando el encabezado."""

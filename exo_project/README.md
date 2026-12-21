@@ -19,10 +19,13 @@ Week-by-week progress report (in Spanish): [`docs/informe_avance_semanal.pdf`](d
 | [`code/07_interface_2D/`](code/07_interface_2D) | 2D exo-leg interface: normal/shear cuff forces with misalignment | 10 |
 | [`code/08_timoshenko_interface/`](code/08_timoshenko_interface) | Timoshenko-beam soft tissue coupled inside PredSim | 11 |
 | [`code/_archive/`](code/_archive) | Old versions, not used | - |
-| [`results_by_week/`](results_by_week) | PDFs, tables and figures of each week | - |
+| [`results_by_week/`](results_by_week) | PDFs, tables and figures of each week (the only copy kept in git) | - |
 | [`docs/`](docs) | Progress report (PDF + LaTeX) and the log of file moves | - |
-| `Subjects/` | OpenSim models used by the scripts | - |
-| `PredSimResults/` | Full simulation outputs (`.mat`, `.mot`). Not in git (too large) | - |
+| [`Subjects/`](Subjects) | OpenSim models used by the scripts (see its README) | - |
+| `PredSimResults/` | Raw simulation outputs (`.mat`, `.mot`, logs). Not in git (too large) | - |
+
+Rule: `code/` holds only code (and small inputs), `results_by_week/` holds the figures and reports,
+`PredSimResults/` holds raw simulation output.
 
 Each `code/` folder has a `README.md` with one line per file, and each file starts with that
 same line. To change a description, edit `code/describe_files.py` and run it
@@ -47,5 +50,8 @@ same line. To change a description, edit `code/describe_files.py` and run it
   `pathRepo` at the top of a script if the repository is somewhere else.
 - PredSim files modified for this project (outside this folder): `OCP/OCP_formulation.m`,
   `OCP/exo_assist_profile_mesh.m`, `WearableDevices/Orthosis.m`, `WearableDevices/exoCuffSpringDamper.m`.
-- The generated models `gait1018_exo` and the Browning 2007 models are not in git; rebuild them with
-  `code/01_gait1018_2D/crear_gait1018_exo.m` and `code/02_browning2007_loads/make_all_conditions.py`.
+- The models `gait1018_exo` and the 10 Browning 2007 models (`Subjects/gait1018_pesas_2007/`) are in git.
+  To rebuild them: `code/01_gait1018_2D/crear_gait1018_exo.m` and `code/02_browning2007_loads/make_all_conditions.py`.
+- `Falisse_et_al_2022_exo_hinge` (week 9) is created by `code/06_cuff_forces/add_exo_ankle_hinge.m` in
+  `C:\PredSim\Subjects` (not in git).
+- PredSim writes compiled CasADi files (`F_*.dll`, `*.casadi`) next to each model; they are not in git.

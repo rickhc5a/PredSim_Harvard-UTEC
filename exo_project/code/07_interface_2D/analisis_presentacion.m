@@ -1,16 +1,17 @@
 %% analisis_presentacion.m - Stiffness x misalignment maps and smoothness check.
-% Genera: figuras/G_mapas_k_desalineacion.png, figuras/H_suavidad.png
+% Genera en fig_dir: G_mapas_k_desalineacion.png, H_suavidad.png
 if ~exist('fuente', 'var'), fuente = 'demo'; end
 if ~exist('opciones_carga', 'var'), opciones_carga = {}; end
-if ~exist('figuras', 'dir'), mkdir('figuras'); end
+if ~exist('fig_dir', 'var'), fig_dir = 'C:\PredSim\exo_project\results_by_week\week_10_interface_2D\figuras_modelo_2D'; end
+if ~exist(fig_dir, 'dir'), mkdir(fig_dir); end
 P0 = params_interfaz();
 D  = cargar_trayectorias(fuente, opciones_carga{:});
 s  = linspace(0, 100, numel(D.t))';
 z0 = zeros(size(D.tau));
 
 %% 1) Mapas: rigidez x desalineacion
-if exist(fullfile('figuras','mapas.mat'),'file') && exist('reusar_mapas','var') && reusar_mapas
-    load(fullfile('figuras','mapas.mat'));
+if exist(fullfile(fig_dir,'mapas.mat'),'file') && exist('reusar_mapas','var') && reusar_mapas
+    load(fullfile(fig_dir,'mapas.mat'));
 else
 ks  = 2.^(-2:0.5:2);                 % escala de k (0.25x ... 4x)
 ds  = (-3:0.75:3) / 100;             % desalineacion [m]
@@ -26,7 +27,7 @@ for a = 1:numel(ks)
         S0 = interfaz_exo_2d(D.t, D.theta, z0, P);     Ft_dz(b,a) = max(abs(S0.F_shear));
     end
 end
-save(fullfile('figuras', 'mapas.mat'), 'ks', 'ds', 'Ft_dx', 'Ft_dz', 'Err_dx', 'Fn_dx');
+save(fullfile(fig_dir, 'mapas.mat'), 'ks', 'ds', 'Ft_dx', 'Ft_dz', 'Err_dx', 'Fn_dx');
 end
 
 figure('Position', [50 50 1500 430], 'Color', 'w');
@@ -44,7 +45,7 @@ for j = 1:3
     if j < 3 && j == 2, ylabel('d_z [cm]', 'FontSize', 11); else, ylabel('d_x [cm]', 'FontSize', 11); end
     title(tt{j}, 'FontSize', 12);
 end
-print(gcf, fullfile('figuras', 'G_mapas_k_desalineacion.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'G_mapas_k_desalineacion.png'), '-dpng', '-r150');
 
 %% 2) Suavidad
 % (a) torque prescrito: inicio/fin del torque, M_ef y su derivada (alineado y d_x = 2 cm)
@@ -70,7 +71,7 @@ plot(rad2deg(x), 0.05*sl_max, 'k:', 'LineWidth', 1.5); plot(rad2deg(x), 0.05*sl_
 ylabel('\tau [N*m]  /  pendiente x 0.05 rad'); xlabel('angulo del exo respecto al enganche [deg]');
 title('Exo pasivo: enganche suave (softplus)', 'FontSize', 12);
 legend('\tau con max(\cdot,0)', '\tau softplus (\epsilon = 1 deg)', 'pendiente max: salto', 'pendiente softplus: continua', 'Location', 'northwest');
-print(gcf, fullfile('figuras', 'H_suavidad.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'H_suavidad.png'), '-dpng', '-r150');
 
 fprintf('Mapas: shear pico tau=0 con dx=1.5cm, k nominal = %.1f N | con dz=1.5cm = %.1f N\n', ...
         interp2(lk, dcm, Ft_dx, 0, 1.5), interp2(lk, dcm, Ft_dz, 0, 1.5));

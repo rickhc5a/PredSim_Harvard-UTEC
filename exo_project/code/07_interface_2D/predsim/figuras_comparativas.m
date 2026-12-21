@@ -1,10 +1,10 @@
 %% figuras_comparativas.m - Figures and table: no exo / exo off / ideal exo / exo with interface.
-% PNG 150 dpi en 07_interface_2D\figuras_predsim\ y tabla en tabla_comparativa.txt / .csv
+% PNG 150 dpi en results_by_week\week_10_interface_2D\figuras\ y tabla en tabla_comparativa.txt / .csv
 % Lado derecho, % del ciclo de marcha desde el contacto inicial derecho.
 clear; close all;
 raiz = 'C:\PredSim\exo_project';
 addpath(fullfile(raiz,'code','07_interface_2D'));
-out  = fullfile(raiz,'code','07_interface_2D','figuras_predsim');
+out  = fullfile(raiz,'results_by_week','week_10_interface_2D','figuras');
 base = fullfile(raiz,'PredSimResults','test_sebastian_k','baselines');
 intf = fullfile(raiz,'PredSimResults','interfaz_fuerzas');
 m_hum = 62;   % kg, masa del humano (el modelo con exo reporta 67.99 kg porque incluye el exo)

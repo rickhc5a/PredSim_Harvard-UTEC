@@ -2,12 +2,13 @@
 % Uso:
 %   fuente = 'demo';                                 % o 'resultado_predsim.mat' / 'mis_datos.csv'
 %   main_casos
-% Genera figuras en ./figuras y un resumen en ./figuras/resumen.csv
+% Genera figuras y resumen.csv en fig_dir (por defecto results_by_week\week_10_interface_2D\figuras_modelo_2D)
 
 if ~exist('fuente', 'var'), fuente = 'demo'; end
 if ~exist('opciones_carga', 'var'), opciones_carga = {}; end
 close all; clc;
-if ~exist('figuras', 'dir'), mkdir('figuras'); end
+if ~exist('fig_dir', 'var'), fig_dir = 'C:\PredSim\exo_project\results_by_week\week_10_interface_2D\figuras_modelo_2D'; end
+if ~exist(fig_dir, 'dir'), mkdir(fig_dir); end
 
 P0 = params_interfaz();
 D  = cargar_trayectorias(fuente, opciones_carga{:});
@@ -48,7 +49,7 @@ subplot(1,2,2); hold on;
 for k = 1:numel(desal), plot(s, SB{k}.F_shear, 'Color', col(k,:), 'LineWidth', 1.5); end
 xlabel('% ciclo de marcha'); ylabel('F shear sobre la tibia [N]'); grid on;
 title('Torque del exo = 0: fuerza SHEAR parasita (migracion)');
-print(gcf, fullfile('figuras', 'B_torque_cero_parasitas.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'B_torque_cero_parasitas.png'), '-dpng', '-r150');
 
 %% Caso C — Torque ideal prescrito, alineado vs desalineado: torque efectivo y fuerzas
 PC = P0;  SC = interfaz_exo_2d(D.t, D.theta, D.tau, PC);
@@ -73,7 +74,7 @@ subplot(2,2,4); hold on;
 plot(s, SA2.F_shear, 'Color', col(1,:), 'LineWidth', 1.5);
 plot(s, SC.F_shear, 'Color', col(2,:), 'LineWidth', 1.5);
 xlabel('% ciclo de marcha'); ylabel('F shear [N]'); grid on; title('Fuerza shear en el cuff');
-print(gcf, fullfile('figuras', 'C_torque_efectivo_y_fuerzas.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'C_torque_efectivo_y_fuerzas.png'), '-dpng', '-r150');
 
 %% Caso D — Exo pasivo (resorte): la compliance de la interfaz reduce el torque entregado
 escalas = [100, 2, 1, 0.5, 0.25];
@@ -95,7 +96,7 @@ pk = cellfun(@(x) max(x.M_ef), SD);  Wp = cellfun(@(x) x.W_humano_pos, SD);
 bar([pk/pk(1); Wp/max(Wp(1), eps)]'); set(gca, 'XTickLabel', ley); grid on;
 ylabel('relativo al caso rigido'); legend('Pico M_{ef}', 'Trabajo + entregado', 'Location', 'southoutside', 'Orientation', 'horizontal');
 title('Perdida por compliance');
-print(gcf, fullfile('figuras', 'D_resorte_compliance.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'D_resorte_compliance.png'), '-dpng', '-r150');
 
 %% Caso E — Amortiguamiento: energia del motor que se disipa en el tejido
 bs = [0, 100, 300, 1000];
@@ -110,15 +111,15 @@ W = [cellfun(@(x) x.W_motor_net, SE); cellfun(@(x) x.W_humano_net, SE); cellfun(
 bar(W); grid on; set(gca, 'XTickLabel', arrayfun(@(b) sprintf('b = %g N*s/m', b), bs, 'UniformOutput', false));
 ylabel('Trabajo por ciclo [J]'); legend('Motor (neto)', 'Entregado al tobillo (neto)', 'Disipado en el tejido', 'Location', 'southoutside', 'Orientation', 'horizontal');
 title('Energia por ciclo y pierna: motor = tobillo + disipado (alineado, torque prescrito)');
-print(gcf, fullfile('figuras', 'E_energia_amortiguamiento.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'E_energia_amortiguamiento.png'), '-dpng', '-r150');
 
 %% Esquema geometrico en el instante de torque maximo (para la slide de formulacion)
 [~, ip] = max(D.tau);
 dibujar_esquema(SC, P0, ip);
-print(gcf, fullfile('figuras', 'esquema_interfaz.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'esquema_interfaz.png'), '-dpng', '-r150');
 
 %% Resumen
-fid = fopen(fullfile('figuras', 'resumen.csv'), 'w');
+fid = fopen(fullfile(fig_dir, 'resumen.csv'), 'w');
 fprintf(fid, 'caso,pico_tau_Nm,pico_Mef_Nm,max_abs_Fnormal_N,max_abs_Fshear_N,max_abs_ut_mm,W_motor_pos_J,W_humano_pos_J,W_disipado_J,W_motor_neto_J,W_humano_neto_J\n');
 for k = 1:size(res,1), fprintf(fid, '%s,%s\n', res{k,1}, res{k,2}); end
 fclose(fid);
@@ -127,5 +128,5 @@ for k = 1:size(res,1)
     v = str2num(res{k,2}); %#ok<ST2NM>
     fprintf('%-30s %8.1f %8.1f %9.1f %9.1f %8.2f\n', res{k,1}, v(1:5));
 end
-fprintf('\nFiguras y resumen.csv en ./figuras\n');
+fprintf('\nFiguras y resumen.csv en %s\n', fig_dir);
 

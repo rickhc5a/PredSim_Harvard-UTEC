@@ -1,7 +1,7 @@
 # 2D model (gait1018) with the exo
 
 **Weeks 1-3.** Baseline gait1018 (SO1), the four conditions SO1-SO4, and the exo of Patrick (CAD mass and inertia) added to the 2D model.
-The models are created in `C:\PredSim\Subjects\gait1018_exo` (not in git).
+Models: `exo_project/Subjects/gait1018_exo` (in git; `crear_gait1018_exo.m` rebuilds it). Results are written to `exo_project/PredSimResults/` (SO1 baseline: `PredSimResults/gait1018/`).
 
 | File | What it does |
 |---|---|

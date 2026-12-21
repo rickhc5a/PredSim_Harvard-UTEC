@@ -5,7 +5,7 @@ src      = 'C:\PredSim\Subjects\gait1018\gait1018.osim';
 dst_dir  = 'C:\PredSim\exo_project\Subjects\gait1018_exo';
 dst      = fullfile(dst_dir,'gait1018_exo.osim');
 geom_dir = fullfile(dst_dir,'Geometry');
-if ~exist(dst_dir,'dir'), mkdir(dst_dir); endco
+if ~exist(dst_dir,'dir'), mkdir(dst_dir); end
     model = Model(src);
 
     %% ---------------- Datos de Geometría (ACTUALIZADO A STL) ----------------

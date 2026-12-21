@@ -1,9 +1,9 @@
 %% reporte_SO2_timoshenko.m - Figures of the Timoshenko vs SO2 report.
-% Figuras del informe reporte\reporte_Timoshenko_vs_SO2.tex
+% Figuras del informe results_by_week\week_11_timoshenko\reporte_Timoshenko_vs_SO2.tex
 %   Pag 1: COT y tobillo de los 5 casos (A-E)
 %   Pag 2: cargas de la interfaz (casos D y E)
 %   Pag 3: estado del tejido (giro relativo exo-pierna, compresion del tejido)
-% Salida: exo_project\PredSimResults\timoshenko_SO2\reporte\figuras_Timoshenko_vs_SO2.pdf
+% Salida: exo_project\results_by_week\week_11_timoshenko\figuras_Timoshenko_vs_SO2.pdf
 
 root = 'C:\PredSim\exo_project\PredSimResults';
 bl   = fullfile(root,'test_sebastian_k','baselines');
@@ -20,7 +20,7 @@ leg   = {'A: sin exo (sin masa, sin torque)', ...
          'E: Timoshenko desalineado (dx=20 mm, dy=10 mm)'};
 col   = [0.55 0.55 0.55; 0.47 0.67 0.19; 0 0 0; 0 0.45 0.74; 0.85 0.33 0.1];
 lsty  = {':','-.','-','-','-'};
-pdf   = fullfile(root,'timoshenko_SO2','reporte','figuras_Timoshenko_vs_SO2.pdf');
+pdf   = 'C:\PredSim\exo_project\results_by_week\week_11_timoshenko\figuras_Timoshenko_vs_SO2.pdf';
 if ~exist(fileparts(pdf),'dir'), mkdir(fileparts(pdf)); end
 if isfile(pdf), delete(pdf); end
 

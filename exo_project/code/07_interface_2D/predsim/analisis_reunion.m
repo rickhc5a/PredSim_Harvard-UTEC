@@ -1,6 +1,6 @@
 %% analisis_reunion.m - Meeting analysis: Gil parameters, quasi-static validity, dx sweep.
 % Usa la cinematica y el torque de baselines\with_exo_on (_v1) y el modelo interfaz_exo_2d.
-% Figuras en escala de grises: 07_interface_2D\figuras_predsim\reunion_*.png ; numeros en reunion_numeros.txt
+% Figuras en escala de grises: results_by_week\week_10_interface_2D\figuras\reunion_*.png ; numeros en reunion_numeros.txt
 %   R1  Parametros de Gil (Serrancoli 2019) bajo distintas interpretaciones de unidades: deformacion del tejido
 %   R2  Validez de "exo sin masa": frecuencia natural del exo_shank sobre el cuff vs contenido de la marcha
 %   R3  Sensibilidad (tornado): que parametro mueve que salida
@@ -10,7 +10,7 @@
 clear; close all;
 raiz = 'C:\PredSim\exo_project';
 addpath(fullfile(raiz,'code','07_interface_2D'));
-out = fullfile(raiz,'code','07_interface_2D','figuras_predsim');
+out = fullfile(raiz,'results_by_week','week_10_interface_2D','figuras');
 fid = fopen(fullfile(out,'reunion_numeros.txt'),'w');
 logf = @(varargin) [fprintf(varargin{:}); fprintf(fid, varargin{:})];
 set(groot,'defaultAxesFontName','Times New Roman','defaultTextFontName','Times New Roman', ...

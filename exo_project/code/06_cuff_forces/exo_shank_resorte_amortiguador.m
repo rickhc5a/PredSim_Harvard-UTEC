@@ -45,11 +45,8 @@ th_min = 0; th_max = 30;   % deg
 r_h    = 0.3;              % amplitud armonico / fundamental
 n_list = [2 3 5];          % armonicos a probar
 
-% Carpeta de salida para las graficas (junto al script, o en pwd si se
-% ejecuta por secciones)
-script_dir = fileparts(mfilename('fullpath'));
-if isempty(script_dir), script_dir = pwd; end
-cfg.plot_dir = fullfile(script_dir,'plots');
+% Carpeta de salida para las graficas (resultados de la semana 9)
+cfg.plot_dir = 'C:\PredSim\exo_project\results_by_week\week_09_cuff_forces';
 if ~isfolder(cfg.plot_dir), mkdir(cfg.plot_dir); end
 cfg.png_dpi  = 300;
 

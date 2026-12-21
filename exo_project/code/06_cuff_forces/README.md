@@ -1,7 +1,7 @@
 # Cuff forces (first attempt)
 
 **Week 9.** The exo is attached to the leg only through the cuff (forces). The simulation did not converge.
-Uses `C:\PredSim\WearableDevices\exoCuffSpringDamper.m`.
+Uses `C:\PredSim\WearableDevices\exoCuffSpringDamper.m`. Figures go to `results_by_week/week_09_cuff_forces/`.
 
 | File | What it does |
 |---|---|

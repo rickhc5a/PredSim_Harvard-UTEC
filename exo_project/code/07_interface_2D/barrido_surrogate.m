@@ -6,7 +6,8 @@
 % (Version cuasiestatica, sin amortiguamiento. Con b > 0 habria que agregar theta_dot como entrada.)
 
 clc; close all;
-if ~exist('figuras', 'dir'), mkdir('figuras'); end
+if ~exist('fig_dir', 'var'), fig_dir = 'C:\PredSim\exo_project\results_by_week\week_10_interface_2D\figuras_modelo_2D'; end
+if ~exist(fig_dir, 'dir'), mkdir(fig_dir); end
 P0 = params_interfaz();
 
 rng_ = struct('theta', deg2rad([-25 20]), 'tau', [0 40], 'lk', log2([0.25 4]), ...
@@ -49,10 +50,10 @@ for j = 1:3
     xlabel(['modelo completo: ' salidas{j}]); ylabel('surrogate');
     title(['Validacion surrogate: ' salidas{j}]);
 end
-print(gcf, fullfile('figuras', 'F_surrogate_validacion.png'), '-dpng', '-r150');
+print(gcf, fullfile(fig_dir, 'F_surrogate_validacion.png'), '-dpng', '-r150');
 
 surrogate = struct('coef', coef, 'exponentes', E, 'mu', mu, 'sg', sg, ...
                    'entradas', {nombres}, 'salidas', {salidas}, 'rangos', rng_);
-save(fullfile('figuras', 'surrogate_interfaz.mat'), 'surrogate');
-fprintf('\nGuardado en figuras/surrogate_interfaz.mat (usar con evaluar_surrogate.m)\n');
+save(fullfile(fig_dir, 'surrogate_interfaz.mat'), 'surrogate');
+fprintf('\nGuardado en fig_dir/surrogate_interfaz.mat (usar con evaluar_surrogate.m)\n');
 

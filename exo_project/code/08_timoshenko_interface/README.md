@@ -13,6 +13,7 @@
 | `compare_SO2_timoshenko.m` | Compares D and E with SO2 (cost and cuff loads). |
 | `reporte_SO2_timoshenko.m` | Figures of the Timoshenko vs SO2 report. |
 | `figuras_horizontal.m` | Landscape PDF with figures only (free-body diagram and forces). |
-| `DCL_exo_tobillo.png` | Free-body diagram of the exo (also as .svg). |
 
 Run `test_exoInterface.m` first (9 checks), then `run_SO2_timoshenko.m`, then `compare_SO2_timoshenko.m`.
+`reporte_SO2_timoshenko.m` and `figuras_horizontal.m` write their PDFs to `results_by_week/week_11_timoshenko/`,
+where the report source (`reporte_Timoshenko_vs_SO2.tex`) and the free-body diagram (`DCL_exo_tobillo.svg/.png`) also live.

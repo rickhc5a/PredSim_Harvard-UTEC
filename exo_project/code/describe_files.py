@@ -6,7 +6,8 @@ import pathlib
 FOLDERS = {
  '01_gait1018_2D': ('2D model (gait1018) with the exo', 'Weeks 1-3',
    'Baseline gait1018 (SO1), the four conditions SO1-SO4, and the exo of Patrick (CAD mass and inertia) '
-   'added to the 2D model.\nThe models are created in `C:\\PredSim\\Subjects\\gait1018_exo` (not in git).'),
+   'added to the 2D model.\nModels: `exo_project/Subjects/gait1018_exo` (in git; `crear_gait1018_exo.m` rebuilds it). '
+   'Results are written to `exo_project/PredSimResults/` (SO1 baseline: `PredSimResults/gait1018/`).'),
  '02_browning2007_loads': ('Browning et al. (2007) mass loads', 'Week 3',
    'Adds masses (hollow cylinders at the segment COM) to foot, shank, thigh and waist and runs the '
    '10 conditions of the paper.'),
@@ -20,7 +21,7 @@ FOLDERS = {
    'Requires patching `C:\\PredSim\\OCP\\OCP_formulation.m` with `patch_predsim_exo_cl.m`.'),
  '06_cuff_forces': ('Cuff forces (first attempt)', 'Week 9',
    'The exo is attached to the leg only through the cuff (forces). The simulation did not converge.\n'
-   'Uses `C:\\PredSim\\WearableDevices\\exoCuffSpringDamper.m`.'),
+   'Uses `C:\\PredSim\\WearableDevices\\exoCuffSpringDamper.m`. Figures go to `results_by_week/week_09_cuff_forces/`.'),
  '07_interface_2D': ('2D exo-leg interface model', 'Week 10',
    'From ideal joint torque to cuff forces (normal and shear) with hinge misalignment (dx, dz) and tissue '
    'stiffness/damping (k, b). Gait is still 3D in PredSim; the interface is solved in the local sagittal '
@@ -138,7 +139,6 @@ D = {
  '08_timoshenko_interface/compare_SO2_timoshenko.m': 'Compares D and E with SO2 (cost and cuff loads).',
  '08_timoshenko_interface/reporte_SO2_timoshenko.m': 'Figures of the Timoshenko vs SO2 report.',
  '08_timoshenko_interface/figuras_horizontal.m': 'Landscape PDF with figures only (free-body diagram and forces).',
- '08_timoshenko_interface/DCL_exo_tobillo.png': 'Free-body diagram of the exo (also as .svg).',
  # archive
  '_archive/SO2_ideal_exo_predsim_example.m': 'Copy of the PredSim ankle-exo example (reference for SO2).',
  '_archive/run_exo_cuff_test_v1.m': 'Version 1 of run_exo_cuff_test (exo welded to the leg).',
@@ -152,8 +152,10 @@ D = {
 # Extra README text after the file table (folders with more to explain).
 EXTRA = {
  '07_interface_2D': r'''
-Folders: `figuras/` and `figuras_predsim/` (outputs), `presentacion/` (December 4 slides),
-`modelo_osim/` (model with interface DOFs), `predsim/` (PredSim runs with the cuff-corrected torque).
+Folders: `modelo_osim/` (model with interface DOFs), `predsim/` (PredSim runs with the cuff-corrected torque).
+
+Outputs go to `results_by_week/week_10_interface_2D/`: `figuras_modelo_2D/` (scripts in this folder; change
+`fig_dir` before running to write elsewhere), `figuras/` (scripts in `predsim/`) and `presentacion/` (December 4 slides).
 
 ## How to run
 
@@ -199,9 +201,25 @@ ankle work + dissipated work (validated).
 - **D. Passive exo (spring):** interface compliance **reduces the delivered torque and work** (−25 % with k×0.25).
 - **E. Damping:** part of the motor work is dissipated in the tissue.
 - **F. Surrogate:** degree-4 polynomial, R² ≈ 0.997 on points outside the grid.
+
+**Note for the metabolic hypothesis:** with ideal torque control, a massless exo and an aligned hinge, the human
+receives exactly τ even with a soft interface; the motor pays for the compliance, not the human. The human is
+affected through (1) misalignment, (2) exo mass on a soft interface (dynamics) and (3) angle-dependent control
+(spring/position). The model must include at least one of these for "the interface raises metabolic cost" to be testable.
+
+## Assumptions and open items
+
+- **Hinge:** uses the common origin of the STL files (dx ≈ 4.5 cm, dz ≈ 4.1 cm), which may only be the CAD origin. **Measure with `ver_geometria_stl.m`.**
+- **Cuff:** Lc = 30 cm assumed. **Measure.**
+- **k, b:** placeholders. **Replace** with Serrancolí et al. 2019 or other literature values.
+- Massless exo shank (quasi-static); footplate rigid to the foot; no friction or permanent strap slip.
+- 2D in the sagittal plane of the tibia: the model's `ankle_angle_r` axis is tilted ~11.8° from the exo's mediolateral axis (cos ≈ 0.98); out-of-plane effects are left for a 3D extension.
+- Quasi-static surrogate: with b > 0, θ̇ must be added as an input.
 ''',
  '08_timoshenko_interface': '''
 Run `test_exoInterface.m` first (9 checks), then `run_SO2_timoshenko.m`, then `compare_SO2_timoshenko.m`.
+`reporte_SO2_timoshenko.m` and `figuras_horizontal.m` write their PDFs to `results_by_week/week_11_timoshenko/`,
+where the report source (`reporte_Timoshenko_vs_SO2.tex`) and the free-body diagram (`DCL_exo_tobillo.svg/.png`) also live.
 ''',
 }
 

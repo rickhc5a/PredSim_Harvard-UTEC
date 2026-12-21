@@ -67,7 +67,7 @@ Semana & Fechas & Trabajo principal\\
 1  & 28 sep -- 4 oct   & Instalación y configuración de PredSim\\
 2  & 5 -- 11 oct       & Marcha base sin exo (SO1); exo con esferas de contacto\\
 3  & 12 -- 18 oct      & Exo de Patrick en \code{gait1018}; réplica de Browning 2007\\
-4  & 19 -- 25 oct      & \pendiente{sin registros en el repositorio}\\
+4  & 19 -- 25 oct      & Variantes de masa de \code{gait1018} (74\,kg; barrido 0--10\,kg), solo compiladas\\
 5  & 26 oct -- 1 nov   & \pendiente{sin registros en el repositorio}\\
 6  & 2 -- 8 nov        & Modelo 3D \code{Falisse_et_al_2022_exo}; interfaz como resorte torsional; baselines\\
 7  & 9 -- 15 nov       & Homotopía, casos de control, barridos de $M_p$, tiempo de pico y $K$--$B$\\
@@ -142,9 +142,16 @@ cargado (pie, pierna, muslo, cintura).
 %=====================================================================
 \section{Semanas 4 y 5}
 \fechas{19 de octubre -- 1 de noviembre}
-\pendiente{No hay archivos ni commits fechados en estas dos semanas. Describir aquí lo
-realizado (por ejemplo: análisis de los resultados de Browning, lecturas, preparación del
-modelo 3D, reuniones).}
+\begin{itemize}
+\item \textbf{Semana 4:} en \code{PredSim/Subjects/} quedaron las funciones
+CasADi compiladas por PredSim de seis variantes del modelo 2D: \code{gait1018_74kg} y
+\code{gait1018_74kg_soft} (21 de octubre), y un barrido de masa \code{gait1018_m0kg},
+\code{_m2_5kg}, \code{_m5kg} y \code{_m10kg} (23 de octubre). No se guardaron los
+\code{.osim}, los scripts ni los resultados de esas corridas.
+\item \textbf{Semana 5:} sin archivos ni commits fechados.
+\item \pendiente{Describir lo realizado (por ejemplo: objetivo del barrido de masa, análisis de
+los resultados de Browning, lecturas, preparación del modelo 3D, reuniones).}
+\end{itemize}
 
 \newpage
 %=====================================================================

@@ -1,5 +1,5 @@
 # plot_joints_browning2007.py - Kinematics PDFs per loaded segment (foot, shank, thigh, waist).
-"""
+r"""
 Joints_All_Browning2007.py
 --------------------------
 Grafica TODAS las coordenadas articulares de los .mot de PredSim para las
